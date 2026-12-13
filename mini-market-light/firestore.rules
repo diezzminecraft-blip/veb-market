@@ -4,14 +4,48 @@ service cloud.firestore {
 
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email == 'diezzminecraft@gmail.com';
+        && request.auth.token.email == 'diezzminecraft@gmail.com'
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
 
-    // Mahsulotlar: hamma ko'radi, faqat admin o'zgartiradi
+    // Katalog hammaga ochiq; sotuvchi faqat o'z e'lonini qo'shadi va o'chiradi.
     match /products/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create: if isAdmin() || (
+        request.auth != null
+        && request.resource.data.keys().hasAll([
+          'id', 't', 'c', 'b', 'p', 'd', 'created', 'r', 'rv', 's',
+          'img', 'desc', 'ownerUid', 'ownerEmail'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id', 't', 'c', 'b', 'p', 'd', 'created', 'r', 'rv', 's',
+          'img', 'desc', 'ownerUid', 'ownerEmail', 'tag', 'cover'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && request.resource.data.id is int
+        && request.resource.data.t is string
+        && request.resource.data.t.size() > 0
+        && request.resource.data.t.size() <= 120
+        && request.resource.data.c is string
+        && request.resource.data.c.size() > 0
+        && request.resource.data.c.size() <= 40
+        && request.resource.data.b is string
+        && request.resource.data.b.size() <= 40
+        && request.resource.data.p is int
+        && request.resource.data.p > 0
+        && request.resource.data.d is int
+        && request.resource.data.d >= 0
+        && request.resource.data.d <= 90
+        && request.resource.data.created is int
+        && request.resource.data.img is string
+        && request.resource.data.img.size() <= 850000
+        && request.resource.data.desc is string
+        && request.resource.data.desc.size() <= 1000
+      );
+      allow update: if isAdmin();
+      allow delete: if isAdmin()
+        || (request.auth != null && resource.data.ownerUid == request.auth.uid);
     }
 
     // Telefon raqamlar: bitta raqam faqat bitta akkauntga tegishli bo'ladi.
@@ -29,15 +63,21 @@ service cloud.firestore {
     }
 
     // Foydalanuvchi profili: faqat o'zi (yoki admin) ko'radi, faqat o'zi yozadi.
-    // Telefon raqam phones/{raqam} da shu foydalanuvchiga biriktirilgan bo'lishi shart.
+    // Telefon ixtiyoriy; berilgan bo'lsa, phones/{raqam} da shu foydalanuvchiga biriktiriladi.
     match /users/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'first', 'last', 'phone', 'email', 'at', 'updatedAt', 'cart', 'favs', 'pickup'])
+        && request.resource.data.keys().hasOnly(['name', 'first', 'last', 'phone', 'favoriteColor', 'email', 'at', 'updatedAt', 'cart', 'favs', 'pickup'])
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.name is string && request.resource.data.name.size() <= 80
-        && request.resource.data.phone is string && request.resource.data.phone.size() == 9
-        && getAfter(/databases/$(database)/documents/phones/$(request.resource.data.phone)).data.uid == request.auth.uid;
+        && (
+          !('phone' in request.resource.data)
+          || (
+            request.resource.data.phone is string
+            && request.resource.data.phone.size() == 9
+            && getAfter(/databases/$(database)/documents/phones/$(request.resource.data.phone)).data.uid == request.auth.uid
+          )
+        );
       allow delete: if false;
     }
 
@@ -49,7 +89,23 @@ service cloud.firestore {
         && request.resource.data.items is list
         && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 50;
       allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
-      allow update, delete: if isAdmin();
+      allow update: if (
+        isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && (
+          (resource.data.status == 'new' && request.resource.data.status in ['ok', 'ship', 'cancel'])
+          || (resource.data.status == 'ok' && request.resource.data.status in ['ship', 'cancel'])
+          || (resource.data.status == 'ship' && request.resource.data.status == 'cancel')
+        )
+      ) || (
+        request.auth != null
+        && resource.data.uid == request.auth.uid
+        && resource.data.status == 'ship'
+        && request.resource.data.status == 'done'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'receivedAt'])
+        && request.resource.data.receivedAt == request.time
+      );
+      allow delete: if isAdmin();
     }
   }
 }

@@ -27,13 +27,15 @@ Dizayn: oq sarlavha, yashil aksent, yumshoq kartalar va birinchi kirishda chiqad
 
 ## Imkoniyatlar
 
-**Xaridor uchun**
+**Foydalanuvchi uchun**
 - Birinchi kirishda "Xush kelibsiz" oynasi chiqadi (keyingi kirishlarda chiqmaydi; bosib yoki `Enter` bilan yopiladi)
 - Katalog, qidiruv, toifa chiplari, filtrlar (narx, brend, reyting, muddatli to'lov, chegirma), saralash
 - Kartochka: chegirma, reyting, 12 oylik to'lov, "Savatga" tugmasi (−1+ ga aylanadi)
 - Savat paneli, sevimlilar (har bir foydalanuvchiga alohida saqlanadi)
 - To'liq moslashuvchan: telefonda pastki menyu, filtrlar pastdan chiqadi
 - AI yordamchi (Market AI): byudjet va ehtiyoj bo'yicha mahsulot tavsiya qiladi, savatga qo'shadi
+- AI yordamchi javobni katalog bilan tekshiradi, mos kelmaydigan model id'larini filtrlaydi va Gemini/Anthropic kalitlari ishlamasa provayderlar orasida zaxira ulanishni sinaydi
+- AI bilimlari kundalik sana/hafta kuni va do'konning yetkazish, topshirish punktlari hamda muddatli to'lov haqidagi tekshirilgan ma'lumotlarini qamrab oladi; noma'lum shartlarni taxmin qilmaydi
 
 **Mahsulot sahifasi** (kartochkaga bosilganda ochiladi, manzil `#/p/<id>`, orqaga tugmasi ishlaydi)
 - Galereya, rang (rasmli yoki rangli) va xotira tanlash, reyting, buyurtmalar soni, kafolat belgisi
@@ -52,14 +54,21 @@ Dizayn: oq sarlavha, yashil aksent, yumshoq kartalar va birinchi kirishda chiqad
 - Punkt nomlari va ish vaqti (09:00–21:00) namuna ma'lumot: haqiqiy manzillar kerak bo'lsa `regions.js` ni kengaytiring
 
 **Kirish**
-- "Kirish" tugmasi: Google bilan kirish oynasi
-- Birinchi kirishda **ism** va **telefon raqam** so'raladi (keyingi kirishlarda so'ralmaydi)
+- Kirish oynasi foydalanuvchi akkaunt tugmasini bosgandagina ochiladi. Yangi hisob yaratish uchun oynadagi **Ro'yxatdan o'tish** bo'limini tanlang; ro'yxatdan o'tmagan mehmon katalogni ko'rishi mumkin.
+- "Kirish" tugmasi: Google bilan kirish oynasi. Google orqali ilk kirishda shu Firebase akkauntiga parol o'rnatiladi; keyingi safar email va parol bilan kirish mumkin. Telefon tasdiqlashni hozir bajarish yoki keyinroqqa qoldirish mumkin; tasdiqlanmagan raqamga SMS-parol tiklash ishlamaydi.
+- Ro'yxatdan o'tish ikki bosqichli: ism, familiya, email va 6 raqamli parolni kiriting; telefon raqamini shu yerda yoki xavfsizlik bosqichida kiritib SMS bilan tasdiqlash, yoki keyinroqqa qoldirish mumkin.
+- Telefon raqami bo'lmasa ham akkaunt yaratish mumkin. Buyurtma berish va parolni SMS orqali tiklashdan oldin telefon raqamini profilingizda tasdiqlang.
+- "Parolni unutdingizmi?" orqali akkauntga ulangan telefon raqamiga SMS-kod yuborib parolni tiklash mumkin.
+- Ism va familiya talab qilinadi; telefon raqami ixtiyoriy, ammo buyurtma va SMS tiklash uchun kerak.
 - Mehmon savati kirgandan keyin foydalanuvchi savatiga qo'shiladi
+- Profil menyusida "Buyurtmalarim": buyurtma holati, admin bekor qilgan buyurtmalar va yetib kelgach qabul qilinganini tasdiqlash
+- "Sotuvchi bo'lish" orqali mahsulot nomi, narxi, chegirmasi, rasmi va izohini joylash; foydalanuvchi faqat o'zi joylagan mahsulotni o'chira oladi
 
 **Rollar**
-- `diezzminecraft@gmail.com` — **admin**
-- Boshqa har qanday email (masalan `olmasovfayulloh1@gmail.com`, `fayzulloh12@gmail.com`) — oddiy **xaridor**
-- Admin: yangi mahsulot qo'shadi (rasm yuklash bilan), tahrirlaydi, o'chiradi, yangi toifa yaratadi, standart mahsulotlarni tiklaydi. Kartochkalarda "Tahrirlash" va o'chirish tugmalari ko'rinadi.
+- `diezzminecraft@gmail.com` — **admin**, faqat Google orqali kiradi
+- Boshqa har qanday akkaunt — oddiy **foydalanuvchi**; Google yoki email/parol bilan kirishi mumkin
+- Foydalanuvchi mahsulot joylashi va faqat o'zi joylagan mahsulotni o'chirishi mumkin. Mahsulot ostida joylagan akkaunt emaili ko'rinadi; eski va admin joylagan mahsulotlar "Admin" deb belgilanadi.
+- Admin katalogdagi mahsulotlarni tahrirlaydi/o'chiradi, yangi toifa yaratadi va standart mahsulotlarni tiklaydi. Buyurtmalarni tasdiqlashi, yo'lga chiqqan deb belgilashi yoki bekor qilishi mumkin; yetkazilganini faqat xaridor tasdiqlaydi.
 - Adminlar ro'yxati `index.html` ichidagi `ADMIN_EMAILS` massivida.
 
 ## Ishga tushirish
@@ -76,17 +85,35 @@ python3 -m http.server 5500
 `firebase-config.js` dagi `window.FIREBASE_CONFIG = null` bo'lsa, sayt **mahalliy rejim**da ishlaydi (ma'lumot faqat shu brauzerda). Sozlama yozilsa, quyidagilar yoqiladi: haqiqiy Google bilan kirish (**Firebase Authentication**), hamma ko'radigan mahsulotlar va foydalanuvchi profillari (**Firestore**), admin huquqi esa serverda **qoidalar** bilan himoyalanadi.
 
 1. [Firebase console](https://console.firebase.google.com/) → **Add project** (Analytics shart emas).
-2. **Build → Authentication → Get started → Sign-in method → Google → Enable** (support email tanlang → Save).
+2. **Build → Authentication → Get started → Sign-in method** bo'limida:
+   - **Google → Enable** (support email tanlang → Save).
+   - **Email/Password → Enable** (email va parol orqali kirishni yoqing → Save).
+   - **Phone → Enable** (SMS tasdiqlashni yoqing).
 3. **Build → Firestore Database → Create database** (production mode, yaqin region).
-4. Firestore → **Rules** bo'limiga `firestore.rules` faylining mazmunini qo'ying → **Publish**. Admin emailini (`diezzminecraft@gmail.com`) o'zgartirsangiz, shu faylda ham o'zgartiring.
+4. Firestore → **Rules** bo'limiga `firestore.rules` faylining mazmunini qo'ying → **Publish**. Admin emailini (`diezzminecraft@gmail.com`) o'zgartirsangiz, shu faylda ham o'zgartiring. Firestore qoidalari admin huquqini faqat Google provayderi bilan tasdiqlaydi.
 5. **Project settings (⚙) → General → Your apps → Web (</>)** → ilovani ro'yxatdan o'tkazing, chiqqan `firebaseConfig` ni `firebase-config.js` ga yozing.
 6. **Authentication → Settings → Authorized domains** ga sayt domenini qo'shing (`localhost` odatda bor; Netlify'dan keyin `sizning-sayt.netlify.app`).
-7. Saytga admin email bilan kiring va mahsulot qo'shing. Birinchi yozuvda standart mahsulotlar (21 ta) bazaga ko'chiriladi.
+7. Saytga admin email bilan kiring va mahsulot qo'shing. Birinchi admin yozuvida standart mahsulotlar (21 ta) bazaga ko'chiriladi. Boshqa kirgan foydalanuvchilar "Sotuvchi bo'lish" / "Mahsulotlarim" orqali o'z mahsulotlarini joylashi mumkin.
 8. Baza avval to'ldirilgan bo'lsa, yangi namunalar (id 101–106) o'zi qo'shilmaydi: admin panelda **Yangi namunalar (+N)** tugmasini bosing.
 
 Mahsulot rasmlari Firestore'da base64 sifatida saqlanadi (640px gacha kichraytiriladi), shuning uchun Firebase Storage va to'lov kartasi shart emas.
 
 > `firebaseConfig` (apiKey ham) maxfiy emas, brauzerga baribir ketadi. Himoya `firestore.rules` orqali ta'minlanadi.
+
+## SMS orqali parolni tiklash
+
+Parolni tiklash kodi Firebase Authentication orqali SMS bilan yuboriladi; Resend, Netlify environment variable yoki service-account kaliti kerak emas.
+
+1. Firebase Console → **Authentication → Sign-in method** bo'limida **Phone** provayderini yoqing. SMS yuborish uchun Firebase loyihasida billing yoki SMS hududlari bo'yicha qo'shimcha talablar bo'lishi mumkin; Console'da ko'rsatilgan SMS region siyosatini ham tekshiring.
+2. **Authentication → Settings → Authorized domains** bo'limiga sayt domenini qo'shing. Sayt faqat HTTPS yoki `localhost` orqali ochilishi kerak.
+3. Yangi ro'yxatdan o'tgan foydalanuvchi telefonini SMS-kod bilan tasdiqlaydi. Avvaldan akkaunti bor foydalanuvchilardan, SMS tiklashni ishlatishdan oldin, keyingi kirishda profildagi raqamni bir marta tasdiqlash so'raladi.
+4. Firebase Console'da **Authentication → Settings → SMS region policy** orqali kerakli mamlakatlarga SMS yuborishga ruxsat bering. Sinov uchun **Phone numbers for testing** ro'yxatidan foydalanish mumkin.
+
+Parolni tiklashda kod akkauntga Firebase Authentication orqali ulangan raqamga yuboriladi. Firestore profilidagi telefon raqami o'zgartirilganda ham yangi raqam SMS bilan tasdiqlanadi. Maxfiy service-account kalitlarini repoga yoki chatga joylamang.
+
+## Xariddagi to'lov tanlovi
+
+Buyurtma berishda telefon raqami yoki bank kartasi orqali to'lash usulini tanlash mumkin. Hozircha bu faqat tanlov: pul yechilmaydi va transfer bajarilmaydi. Tanlangan usul buyurtma bilan birga admin panelida ko'rinadi. Click/Payme integratsiyasi keyin merchant hisob va server sozlamalari tayyor bo'lganda alohida ulanadi.
 
 ## Netlify'ga joylash
 
@@ -103,7 +130,7 @@ Firebase ishlatmasangiz, Client ID bo'sh bo'lganda **demo rejim** ishlaydi (Gmai
 
 ## Xavfsizlik va ma'lumotlar
 
-- **Firebase yoqilgan bo'lsa:** admin faqat Google tasdiqlagan email bo'yicha aniqlanadi va yozish huquqi `firestore.rules` bilan serverda cheklanadi. Xaridor mahsulotni o'zgartira olmaydi, boshqaning profilini ko'rmaydi.
+- **Firebase yoqilgan bo'lsa:** admin faqat Google tasdiqlagan email bo'yicha aniqlanadi. Foydalanuvchi faqat o'z e'lonini yaratadi/o'chiradi; boshqalarning e'lonlarini o'zgartira olmaydi. Buyurtmalar faqat egasiga va adminga ko'rinadi, holat o'zgarishlari `firestore.rules` bilan serverda cheklanadi.
 - **Mahalliy rejimda:** rol brauzerda tekshiriladi, dasturchi asboblari bilan aylanib o'tish mumkin. Demo rejimda email tekshirilmaydi. Faqat ko'rsatish uchun.
 - Savat va sevimlilar har doim `localStorage` da (har bir foydalanuvchi uchun alohida).
 
@@ -141,7 +168,8 @@ regions.js          # viloyat va tumanlar (topshirish punktlari)
 firebase-config.js  # Firebase sozlamasi (null = mahalliy rejim)
 firestore.rules     # Firestore xavfsizlik qoidalari
 netlify.toml        # Netlify sozlamasi
-netlify/functions/  # AI funksiyasi (assistant.mjs)
+netlify/functions/  # AI (assistant.mjs) Netlify funksiyasi
+package.json        # Node loyiha metama'lumotlari
 images/             # mahsulot rasmlari
 screenshots/    # README uchun skrinshotlar
 ```
@@ -160,9 +188,11 @@ Narxlar, reyting va sharhlar namuna uchun yozilgan. "Mini Market" nomi va logoti
 - **Kirishni eslab qolish:** Google bilan bir marta kirgan foydalanuvchi (admin ham) keyingi safar avtomatik kiradi. Ism, familiya, telefon, savat, sevimlilar va topshirish punkti saqlanadi, qayta so'ralmaydi.
 - **Ism va familiya** alohida so'raladi (birinchi kirishda bir marta).
 - **Bir telefon = bir akkaunt:** Firebase yoqilganda raqam `phones/{raqam}` hujjati bilan akkauntga biriktiriladi va `firestore.rules` serverda tekshiradi. Mahalliy rejimda faqat shu brauzer ichida tekshiriladi.
-- **Buyurtmalar:** "Buyurtma berish" endi buyurtmani saqlaydi (Firebase'da `orders`).
-- **Admin panel:** Mahsulotlar, Buyurtmalar (holatini o'zgartirish: Yangi → Tasdiqlandi → Yo'lda → Yetkazildi / Bekor), Foydalanuvchilar (ism, email, telefon) va statistika.
-- **Muhim:** yangi `firestore.rules` ni Firebase Console → Firestore → Rules ga qo'yib **Publish** qiling, aks holda telefon va buyurtma yozuvlari ishlamaydi.
+- **Buyurtmalar:** buyurtma egasi "Buyurtmalarim" bo'limida holatlarni ko'radi. Admin uni tasdiqlashi, yo'lga chiqqan deb belgilashi yoki bekor qilishi mumkin; mijoz yetib kelgan buyurtmani "Buyurtmani oldim" tugmasi bilan tasdiqlaydi.
+- **To'lov usuli:** buyurtma telefon yoki karta orqali to'lash tanlovini saqlaydi; hozircha haqiqiy pul o'tkazilmaydi.
+- **Mahsulot e'lonlari:** kirgan foydalanuvchi e'lon qo'shishi va faqat o'zinikini o'chirishi mumkin; kartochka va mahsulot sahifasida joylagan akkaunt ko'rsatiladi.
+- **Admin panel:** Mahsulotlar, Buyurtmalar (tasdiqlash → yo'lga chiqarish → bekor qilish), Foydalanuvchilar (ism, email, telefon) va statistika.
+- **Muhim:** yangi `firestore.rules` ni Firebase Console → Firestore → Rules ga qo'yib **Publish** qiling, aks holda telefon, e'lon va buyurtmalar uchun ruxsatlar mos kelmaydi.
 
 ## Yangilanishlar (Mini Market nomi va xush kelibsiz oynasi)
 

@@ -1,0 +1,7 @@
+
+# maxfiy kalitlar
+.env
+.env.*
+*-firebase-adminsdk-*.json
+.netlify/
+node_modules/

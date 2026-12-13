@@ -2,6 +2,9 @@
   publish = "."
   command = ""
 
+[build.environment]
+  NODE_VERSION = "22.12.0"
+
 [functions]
   directory = "netlify/functions"
 
