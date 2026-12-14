@@ -200,3 +200,17 @@ Narxlar, reyting va sharhlar namuna uchun yozilgan. "Mini Market" nomi va logoti
 - **Xush kelibsiz oynasi:** saytga har gal kirganda yashil to'liq ekranli oyna "Minimarketga xush kelibsiz!" yozuvi bilan chiroyli animatsiya bilan ochiladi. U ~4 soniyadan keyin o'zi yopiladi yoki "Xaridni boshlash" tugmasi / ekran / Enter / Esc bosilganda yopiladi.
 - Matn va rangni o'zgartirish: `index.html` ichida `id="welcome"` bloki va `xush kelibsiz oynasi` CSS bo'limi.
 - Firebase loyiha identifikatori (`firebase-config.js` dagi `mini-bozor-76227`) **o'zgartirilmadi**, chunki u o'zgarsa baza va Google kirish uzilib qoladi.
+
+
+## Telegram botga buyurtmalarni ulash
+
+Foydalanuvchi **Sotib olish / Buyurtma berish** yoki **1 klikda xarid qilish** tugmasini bosganda, mahsulot rasmi, mahsulot tafsilotlari, xaridor ismi va telefon raqami Telegram botga yuboriladi (`netlify/functions/telegram-order.mjs`).
+
+1. Telegram'da **@BotFather** orqali `/newbot` buyrug'i bilan bot yarating va **Bot Token** ni oling.
+2. Yaratgan botingizga kirib **Start** tugmasini bosing.
+3. **@userinfobot** orqali o'z **Chat ID** raqamingizni oling (yoki botni admin qilib guruh/kanal ID sini oling).
+4. **Netlify'da (tavsiya etiladi):** Site configuration → Environment variables ga ikkita o'zgaruvchi qo'shing:
+   - `TELEGRAM_BOT_TOKEN` = bot tokeningiz
+   - `TELEGRAM_CHAT_ID` = chat ID raqamingiz
+   Keyin **Deploys → Trigger deploy** bosing.
+5. **Kompyuterda (localhost) sinash uchun:** Saytda `⌘K` (yoki Profil menyusi / Admin panel) → **Telegram bot ulash** oynasiga Token va Chat ID ni kiritib, **Test xabar yuborish** tugmasini bosing.
