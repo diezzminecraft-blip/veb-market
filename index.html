@@ -2,7 +2,7 @@
 <html lang="uz">
 
 <head>
-  <script>try { if (localStorage.getItem('mb_welcomed')) document.documentElement.classList.add('wl-seen'); var _s = localStorage.getItem('mb_session'); if (!_s || _s === 'null' || !JSON.parse(_s)) document.documentElement.classList.add('auth-gate'); localStorage.removeItem('mb_theme'); } catch (e) { document.documentElement.classList.add('auth-gate'); }</script>
+  <script>try { if (localStorage.getItem('mb_welcomed')) document.documentElement.classList.add('wl-seen'); var _s = localStorage.getItem('mb_session'); if (!_s || _s === 'null' || !JSON.parse(_s)) document.documentElement.classList.add('auth-gate'); if (localStorage.getItem('mb_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { document.documentElement.classList.add('auth-gate'); }</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mini Market — Katalog</title>
@@ -34,7 +34,7 @@
       padding: 0
     }
 
-    A html {
+    html {
       scroll-behavior: smooth
     }
 
@@ -8605,9 +8605,11 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="features-pro.css">
 </head>
 
 <body>
+  <div id="scrollProgress" aria-hidden="true"></div>
 
   <div id="welcome" role="dialog" aria-modal="true" aria-label="Minimarketga xush kelibsiz">
     <span class="wl-bub"></span><span class="wl-bub"></span><span class="wl-bub"></span><span
@@ -8656,7 +8658,7 @@
             <circle cx="12" cy="9.500" r="2.500" />
           </svg><span id="pinTxt">Punkt tanlang</span></button><a href="#" id="pklink">Topshirish punktlari</a></div>
       <div class="r"><a href="#" id="admlink" style="display:none;color:#FFB4A8;font-weight:700">Admin panel</a><a
-          href="#" id="myOrdersLink">Buyurtmalarim</a><a href="#" id="sellerLink">Sotuvchi bo'lish</a><select
+          href="#" id="myOrdersLink">Buyurtmalarim</a><button type="button" id="trackOrderLink" class="tb-btn">Buyurtmani kuzatish</button><a href="#" id="sellerLink">Sotuvchi bo'lish</a><button type="button" id="cmdBtn" class="tb-btn tb-cmd" title="Tezkor buyruqlar (Ctrl+K)">⌘K</button><select id="siteCurrency" aria-label="Valyuta"><option value="UZS">UZS</option><option value="USD">USD $</option><option value="RUB">RUB ₽</option></select><button type="button" id="themeToggle" class="tb-btn tb-theme" aria-label="Tungi rejim" title="Tungi / Kunduzgi rejim">🌙</button><select
           id="siteLang" aria-label="Sayt tili" onchange="setSiteLanguage&&setSiteLanguage(this.value)">
           <option value="uz">O'zbekcha</option>
           <option value="ru">Русский</option>
@@ -8684,17 +8686,24 @@
           <rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500" />
           <rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500" />
         </svg>Katalog</button>
-      <form class="search" id="sform"><input id="q" type="search" placeholder="Mahsulot, brend yoki toifa qidiring"
-          autocomplete="off"><button type="submit" aria-label="Qidirish"><svg class="ic" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="6.500" />
-            <path d="M20 20l-4-4" />
-          </svg></button></form>
+      <div class="search-wrap">
+        <form class="search" id="sform"><input id="q" type="search" placeholder="Mahsulot, brend yoki toifa qidiring"
+            autocomplete="off"><button type="button" class="s-tool" id="voiceSearchBtn" aria-label="Ovozli qidiruv" title="Ovozli qidiruv"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button><button type="button" class="s-tool" id="visualSearchBtn" aria-label="Rasm yoki rang bo'yicha qidiruv" title="Rasm/Rang bo'yicha qidiruv"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button type="submit" aria-label="Qidirish"><svg class="ic" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="6.500" />
+              <path d="M20 20l-4-4" />
+            </svg></button></form>
+        <div class="search-drop" id="searchDrop" hidden></div>
+      </div>
       <div class="hact">
         <select id="siteLangMobile" aria-label="Sayt tili" onchange="setSiteLanguage&&setSiteLanguage(this.value)">
           <option value="uz">UZ</option>
           <option value="ru">RU</option>
           <option value="en">EN</option>
         </select>
+        <button class="hbtn" id="hnotif" type="button" aria-label="Bildirishnomalar"><svg class="ic" viewBox="0 0 24 24">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg><span class="lb">Xabarlar</span><i class="cnt" id="notifcnt"></i></button>
         <button class="hbtn" id="hfav"><svg class="ic" viewBox="0 0 24 24">
             <path
               d="M12 20s-7.500-4.500-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.500-7.500 10-7.500 10z" />
@@ -8788,6 +8797,8 @@
   </section>
 
   <main class="wrap" id="catalog">
+    <section class="pro-hub" id="proHub"></section>
+    <section class="flash-sec" id="flashDeals"></section>
     <h2 class="uzsec"><svg viewBox="0 0 24 24">
         <rect x="3" y="3" width="7.500" height="7.500" rx="2" />
         <rect x="13.500" y="3" width="7.500" height="7.500" rx="2" />
@@ -8831,6 +8842,10 @@
             <button class="fbtn" id="fopen"><svg class="ic" viewBox="0 0 24 24">
                 <path d="M4 6h16M7 12h10M10 18h4" />
               </svg>Filtr<b id="fbadge"></b></button>
+            <div class="view-tog" id="viewTog" role="group" aria-label="Ko'rinish">
+              <button type="button" class="on" data-view="grid" aria-label="Katak ko'rinish" title="Katak">▦</button>
+              <button type="button" data-view="list" aria-label="Ro'yxat ko'rinish" title="Ro'yxat">☰</button>
+            </div>
             <div class="sel"><select id="sort">
                 <option value="rec">Tavsiya etilgan</option>
                 <option value="pop">Ommabop</option>
@@ -8845,6 +8860,7 @@
       </section>
     </div>
 
+    <section class="rv-sec" id="recentlyViewedSec" hidden></section>
     <section class="perks">
       <div class="perk">
         <div class="pi"><svg class="ic" viewBox="0 0 24 24">
@@ -8894,17 +8910,18 @@
           <p>Minglab mahsulotlar bir joyda. Qulay narxlar, tez yetkazish va ishonchli xizmat.</p>
         </div>
         <div>
-          <h5>Xaridorlarga</h5><a href="#">Buyurtma qanday beriladi</a><a href="#">Yetkazib berish</a><a
-            href="#">Qaytarish shartlari</a>
+          <h5>Xaridorlarga</h5><a href="#" data-info="how-order">Buyurtma qanday beriladi</a><a href="#" data-info="delivery">Yetkazib berish</a><a
+            href="#" data-info="returns">Qaytarish shartlari</a>
         </div>
         <div>
-          <h5>Hamkorlar</h5><a href="#" id="footerSellerLink">Sotuvchi bo'lish</a><a href="#">Topshirish punkti
-            ochish</a><a href="#">Reklama</a>
+          <h5>Hamkorlar</h5><a href="#" id="footerSellerLink">Sotuvchi bo'lish</a><a href="#" data-info="open-pickup">Topshirish punkti
+            ochish</a><a href="#" data-info="ads">Reklama</a>
         </div>
         <div>
-          <h5>Aloqa</h5><a href="tel:+998777258770">+998 77 725 8770</a><a
+          <h5>Aloqa va obuna</h5><a href="tel:+998777258770">+998 77 725 8770</a><a
             href="mailto:diezzminecraft@gmail.com">diezzminecraft@gmail.com</a><a
             href="https://t.me/time_bch">@time_bch</a>
+          <form class="nl-form" id="nlForm"><input id="nlEmail" type="email" placeholder="Chegirmalar uchun email..." required><button type="submit">Obuna</button></form>
         </div>
       </div>
       <div class="copy"><span>© 2026 Mini Market. Barcha huquqlar himoyalangan.</span><span>Narxlar demo maqsadida
@@ -8994,7 +9011,7 @@
         <ul class="aside-checks">
           <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg></span>Email shart emas — username bilan ham kirish</li>
+              </svg></span>Email orqali ro'yxatdan o'tish va parolni tiklash</li>
           <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
               </svg></span>Buyurtma holatini jonli kuzatish</li>
@@ -9107,6 +9124,8 @@
     </form>
   </section>
   <div class="toast" id="toast"></div>
+  <div id="compareBar" class="cmp-bar" hidden></div>
+  <button type="button" id="backToTop" class="btt" aria-label="Yuqoriga qaytish" title="Yuqoriga"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
   <script src="regions.js"></script>
   <script src="firebase-config.js"></script>
@@ -9368,6 +9387,10 @@
       <div class="tags">${tags}</div>
       ${isAdmin() || ownsProduct(x) ? `<div class="admtools">${isAdmin() ? `<button data-act="aedit">${I.edit}Tahrirlash</button>` : ''}<button class="del" data-act="adel" aria-label="O'chirish">${I.trash}</button></div>` : ''}
       <button class="fav${favs.has(x.id) ? ' on' : ''}" data-act="fav" aria-label="Sevimlilarga">${I.heart}</button>
+      <div class="card-qacts">
+        <button type="button" class="qact" data-act="qv" title="Tez ko'rish" aria-label="Tez ko'rish"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+        <button type="button" class="qact${window.MBHooks && window.MBHooks.isCompared && window.MBHooks.isCompared(x.id) ? ' on' : ''}" data-act="cmp" title="Taqqoslash" aria-label="Taqqoslash"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M6 8l-3 7h6l-3-7zM18 8l-3 7h6l-3-7z"/></svg></button>
+      </div>
     </div>
     <div class="body">
       <div class="rate">${x.rv ? `${I.star}${x.r.toFixed(1)}<span>(${money(x.rv)} sharh)</span>` : '<span>Yangi mahsulot</span>'}</div>
@@ -9388,6 +9411,7 @@
         `<div class="empty">${I.search}<h3>Hech narsa topilmadi</h3><p>Filtrlarni o'zgartirib ko'ring yoki qidiruv so'zini qisqartiring.</p><button id="emptyReset">Filtrlarni tozalash</button></div>`;
       const n = (S.min !== '' || S.max !== '' ? 1 : 0) + S.brands.size + (S.rate ? 1 : 0) + (S.inst ? 1 : 0) + (S.sale ? 1 : 0);
       $('#fbadge').textContent = n || '';
+      if (window.MBHooks && window.MBHooks.onRenderGrid) window.MBHooks.onRenderGrid();
     }
     function renderChips() {
       const all = `<button class="chip${S.cat === 'Barchasi' && !S.fav ? ' on' : ''}" data-cat="Barchasi"><span class="ci" style="background:#E9EEF2;color:#344454"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg></span>Barchasi</button>`;
@@ -9425,12 +9449,20 @@
     </div>`).join('') :
         `<div class="dempty">${I.cart}<p>Savatingiz hozircha bo'sh</p></div>`;
       const pi = pkInfo();
+      const ship = sum ? (sum >= 300000 ? 0 : 25000) : 0;
+      const hook = window.MBHooks && window.MBHooks.cartSummary ? window.MBHooks.cartSummary(sum, ship, save) : { extraDiscount: 0, bonusUsed: 0, freeShip: false, extraHtml: '' };
+      const finalShip = hook.freeShip ? 0 : ship;
+      const finalTotal = Math.max(0, sum + finalShip - hook.extraDiscount - hook.bonusUsed);
       $('#dfoot').innerHTML = `
     <button class="pkrow" id="pkOpen" type="button"><span>Topshirish punkti</span><b>${pi ? esc(pkName(pi.d)) + ', ' + esc(pi.r.name) : 'Tanlanmagan'}</b><em>${pi ? "O'zgartirish" : 'Tanlash'}</em>${pi ? `<small>Olib ketish: ${daysTxt(pi.days).toLowerCase()}</small>` : ''}</button>
+    ${hook.extraHtml || ''}
     ${save ? `<div class="sumrow"><span>Chegirma</span><span>−${money(save)} so'm</span></div>` : ''}
-    <div class="sumrow"><span>Yetkazib berish</span><span>${sum ? (sum >= 300000 ? 'Bepul' : '25 000 so\'m') : '—'}</span></div>
-    <div class="sumrow t"><span>Jami</span><span>${money(sum + (sum && sum < 300000 ? 25000 : 0))} so'm</span></div>
+    ${hook.extraDiscount ? `<div class="sumrow promo-row"><span>Promo-kod chegirmasi</span><span>−${money(hook.extraDiscount)} so'm</span></div>` : ''}
+    ${hook.bonusUsed ? `<div class="sumrow promo-row"><span>Bonus hisobidan</span><span>−${money(hook.bonusUsed)} so'm</span></div>` : ''}
+    <div class="sumrow"><span>Yetkazib berish</span><span>${sum ? (finalShip === 0 ? 'Bepul' : money(finalShip) + ' so\'m') : '—'}</span></div>
+    <div class="sumrow t"><span>Jami</span><span>${money(finalTotal)} so'm</span></div>
     <button class="go" id="checkout"${rows.length ? '' : ' disabled'}>Buyurtma berish</button>`;
+      if (window.MBHooks && window.MBHooks.onRenderCart) window.MBHooks.onRenderCart();
     }
     function renderAll() { if (S.cat !== 'Barchasi' && !allCats().some(c => c.name === S.cat)) S.cat = 'Barchasi'; renderGrid(); renderCounts(); renderCart(); renderChips(); if (pdOpen) renderPd(); }
 
@@ -9449,6 +9481,7 @@
       const btn = e.target.closest('[data-act]'); if (!btn) return;
       const host = btn.closest('[data-id]'); const id = +host.dataset.id; const x = P.find(p => p.id === id);
       const a = btn.dataset.act;
+      if (window.MBHooks && window.MBHooks.onItemAct && window.MBHooks.onItemAct(a, id, btn)) return;
       if (a === 'fav') { favs.has(id) ? favs.delete(id) : favs.add(id); store.set(ukey('mb_favs'), [...favs]); btn.classList.toggle('on'); renderCounts(); if (S.fav) renderGrid(); }
       if (a === 'add') { setCart(id, 1); toast("Savatga qo'shildi"); }
       if (a === 'inc') setCart(id, (cart[id] || 0) + 1);
@@ -10011,6 +10044,7 @@ Hozirgi savat: ${cartInfo}.`;
       : ((!!user.uid && x.ownerUid === user.uid) || String(x.ownerEmail || '').toLowerCase() === user.email.toLowerCase()));
     const hasFbSession = () => !!(FB_CFG && fb.auth && fb.auth.currentUser && (!user || !user.uid || fb.auth.currentUser.uid === user.uid));
     const USER_EMAIL_DOMAIN = '@username.minimarket.uz';
+    const isSyntheticEmail = em => String(em || '').trim().toLowerCase().endsWith(USER_EMAIL_DOMAIN);
     const displayIdentity = em => {
       const s = String(em || '').trim();
       return s.toLowerCase().endsWith(USER_EMAIL_DOMAIN) ? '@' + s.slice(0, -USER_EMAIL_DOMAIN.length) : s;
@@ -10169,6 +10203,7 @@ Hozirgi savat: ${cartInfo}.`;
       const a = isAdmin();
       m.innerHTML = `<div class="uhead"><div class="av">${avatar(user)}</div><div><b>${esc(user.name)}</b><small>${esc(displayIdentity(user.email))}</small><br><span class="role ${a ? 'admin' : 'buyer'}">${a ? 'Admin' : 'Xaridor'}</span></div></div>
     <div class="row"><span>Telefon</span><b>+998 ${fmtPhone(user.phone || '')}</b></div>
+    ${window.MBHooks && window.MBHooks.userMenuExtra ? window.MBHooks.userMenuExtra() : ''}
     <button class="mb" data-u="orders">Buyurtmalarim</button>
     <button class="mb" data-u="seller">Mahsulotlarim / e'lon berish</button>
     ${a ? `<button class="mb" data-u="admin">${I.box}Admin panel${ordBadge(ordCount())}</button>` : ''}
@@ -10200,64 +10235,82 @@ Hozirgi savat: ${cartInfo}.`;
       window.mbAuthLang = lang;
       const tr = ({
         uz: {
-          welcomeBadge: "Boshlash", welcomeTitle: "Xush kelibsiz", welcomeSub: "Mahsulot sotish va xarid qilish uchun hisob kerak. Username va parol yetarli — email majburiy emas.",
-          newAcc: "Yangi hisob yaratish", newAccSub: "1 daqiqada noyob username oching",
-          hasAcc: "Menda hisob bor", hasAccSub: "Username yoki email bilan kiring",
+          welcomeBadge: "Boshlash", welcomeTitle: "Xush kelibsiz", welcomeSub: "Mahsulot sotish va xarid qilish uchun hisob kerak. Email va parol yoki Google orqali kiring.",
+          newAcc: "Yangi hisob yaratish", newAccSub: "1 daqiqada email bilan hisob oching",
+          hasAcc: "Menda hisob bor", hasAccSub: "Email yoki Google bilan kiring",
           how: "Qanday ishlaydi?", rules: "Qoidalar", back: "Orqaga",
-          loginBadge: "Qaytganingiz bilan", loginTitle: "Kirish", loginSub: "Yaratgan username (yoki email) va parolingizni kiriting.",
-          regBadge: "1-qadam", regTitle: "Yangi hisob", regSub: "Username va parol o'ylab toping. Username noyob: uni boshqa odam ola olmaydi.",
+          loginBadge: "Qaytganingiz bilan", loginTitle: "Kirish", loginSub: "Emailingiz (yoki username) va parolingizni kiriting.",
+          regBadge: "1-qadam", regTitle: "Yangi hisob", regSub: "Haqiqiy email manzil (masalan, Gmail) va kuchli parol kiriting.",
           google: "Google bilan davom etish", or: "yoki",
-          identity: "Username yoki email", identityPh: "ali_2026 yoki name@gmail.com",
-          username: "Username", usernamePh: "masalan: ali_2026", usernameHint: "3-20 belgi: lotin harflari, raqam, _ va nuqta",
+          identity: "Email (yoki username)", identityPh: "name@gmail.com",
+          username: "Elektron pochta (Email)", usernamePh: "name@gmail.com", usernameHint: "Masalan: name@gmail.com — parolni tiklash havolasi shu emailga boradi",
           password: "Parol", passPh: "Kamida 7 belgi", passLogin: "Parolingizni kiriting", confirmPass: "Parolni takrorlang",
           show: "Ko'rsatish", hide: "Yashirish", suggest: "Kuchli parol taklif qilish",
-          rememberNote: "Parolni eslab qoling. Parol esdan chiqsa, keyingi bosqichdagi 4 ta xavfsizlik savoli orqali hisobingizga kirasiz.",
+          rememberNote: "Haqiqiy emailingizni kiriting. Parol esdan chiqsa, shu emailga tiklash havolasi yuboriladi (Spam papkasini ham tekshiring).",
           noAcc: "Hisobingiz yo'qmi?", haveAcc: "Hisobingiz bormi?", goReg: "Yangi hisob yaratish", goLogin: "Kirish",
           first: "Ism", last: "Familiya", phone: "Telefon raqam",
-          stepAccount: "1. Hisob ma'lumoti", stepProfile: "2. Profil va xavfsizlik",
-          verifyBadge: "2-qadam", verifyTitle: "Profil va xavfsizlik", verifySub: "Ismingiz va parol esdan chiqqanda tiklash uchun 4 ta xavfsizlik savoliga javob bering.",
+          stepAccount: "1. Email va parol", stepProfile: "2. Shaxsiy ma'lumotlar",
+          verifyBadge: "2-qadam", verifyTitle: "Shaxsiy ma'lumotlar", verifySub: "Ismingiz va familiyangizni kiriting. Telefon raqami ixtiyoriy.",
+          verifyNote: "Hisob ochilgach, emailingizga tasdiqlash havolasi yuboriladi (Kiruvchi yoki Spam papkasini tekshiring).",
           color: "Yoqtirgan rangingiz", securityPhone: "Telefon raqam", verifyButton: "Hisob yaratish",
-          forgot: "Parolni unutdingizmi?", submitLogin: "Kirish", submitRegister: "Davom etish"
+          forgot: "Parolni unutdingizmi?", submitLogin: "Kirish", submitRegister: "Davom etish",
+          recBadge: "Parolni tiklash", recTitle: "Parolni unutdingizmi?", recSentTitle: "Havola yuborildi",
+          recSub: "Ro'yxatdan o'tgan emailingizni kiriting. Parolni yangilash havolasi pochtaga yuboriladi (Spam papkasini ham tekshiring).",
+          recSendBtn: "Tiklash havolasini yuborish", recSending: "Yuborilmoqda…", recResend: "Havolani qayta yuborish", recBackLogin: "Kirishga qaytish",
+          recSentText: "manziliga parolni tiklash havolasi yuborildi.",
+          recSpamTip: "Xat Kiruvchi (Inbox) yoki Spam papkasiga tushgan bo'lishi mumkin — ikkalasini ham tekshiring. Havolani bosib yangi parol o'rnating va saytga kiring."
         },
         ru: {
-          welcomeBadge: "Начало", welcomeTitle: "Добро пожаловать", welcomeSub: "Для покупок и продаж нужен аккаунт. Достаточно логина и пароля — email не обязателен.",
-          newAcc: "Создать аккаунт", newAccSub: "Откройте уникальный username за минуту",
-          hasAcc: "У меня есть аккаунт", hasAccSub: "Войти по username или email",
+          welcomeBadge: "Начало", welcomeTitle: "Добро пожаловать", welcomeSub: "Для покупок и продаж нужен аккаунт. Войдите по email и паролю или через Google.",
+          newAcc: "Создать аккаунт", newAccSub: "Откройте аккаунт по email за минуту",
+          hasAcc: "У меня есть аккаунт", hasAccSub: "Войти по email или через Google",
           how: "Как это работает?", rules: "Правила", back: "Назад",
-          loginBadge: "С возвращением", loginTitle: "Вход", loginSub: "Введите ваш username (или email) и пароль.",
-          regBadge: "Шаг 1", regTitle: "Новый аккаунт", regSub: "Придумайте уникальный username и надёжный пароль.",
+          loginBadge: "С возвращением", loginTitle: "Вход", loginSub: "Введите ваш email (или username) и пароль.",
+          regBadge: "Шаг 1", regTitle: "Новый аккаунт", regSub: "Укажите реальный email (например, Gmail) и надёжный пароль.",
           google: "Продолжить с Google", or: "или",
-          identity: "Username или email", identityPh: "ali_2026 или name@gmail.com",
-          username: "Username", usernamePh: "например: ali_2026", usernameHint: "3-20 символов: латиница, цифры, _ и точка",
+          identity: "Email (или username)", identityPh: "name@gmail.com",
+          username: "Электронная почта (Email)", usernamePh: "name@gmail.com", usernameHint: "Например: name@gmail.com — ссылка для сброса пароля придёт на этот email",
           password: "Пароль", passPh: "Минимум 7 символов", passLogin: "Введите пароль", confirmPass: "Повторите пароль",
           show: "Показать", hide: "Скрыть", suggest: "Предложить надёжный пароль",
-          rememberNote: "Запомните пароль. Если забудете его, сможете войти через 4 контрольных вопроса со следующего шага.",
+          rememberNote: "Укажите настоящий email. Если забудете пароль, ссылка для восстановления придёт на него (проверьте и папку «Спам»).",
           noAcc: "Нет аккаунта?", haveAcc: "Уже есть аккаунт?", goReg: "Создать аккаунт", goLogin: "Войти",
           first: "Имя", last: "Фамилия", phone: "Номер телефона",
-          stepAccount: "1. Аккаунт", stepProfile: "2. Профиль и защита",
-          verifyBadge: "Шаг 2", verifyTitle: "Профиль и защита", verifySub: "Укажите имя и ответьте на 4 контрольных вопроса для входа при потере пароля.",
+          stepAccount: "1. Email и пароль", stepProfile: "2. Личные данные",
+          verifyBadge: "Шаг 2", verifyTitle: "Личные данные", verifySub: "Укажите имя и фамилию. Номер телефона не обязателен.",
+          verifyNote: "После создания аккаунта на ваш email придёт ссылка подтверждения (проверьте «Входящие» и «Спам»).",
           color: "Любимый цвет", securityPhone: "Номер телефона", verifyButton: "Создать аккаунт",
-          forgot: "Забыли пароль?", submitLogin: "Войти", submitRegister: "Продолжить"
+          forgot: "Забыли пароль?", submitLogin: "Войти", submitRegister: "Продолжить",
+          recBadge: "Восстановление", recTitle: "Забыли пароль?", recSentTitle: "Ссылка отправлена",
+          recSub: "Введите ваш email. Мы отправим ссылку для сброса пароля на почту (проверьте также папку «Спам»).",
+          recSendBtn: "Отправить ссылку", recSending: "Отправка…", recResend: "Отправить повторно", recBackLogin: "Вернуться ко входу",
+          recSentText: "отправлена ссылка для сброса пароля.",
+          recSpamTip: "Письмо может попасть во «Входящие» или в «Спам» — проверьте обе папки. Перейдите по ссылке, задайте новый пароль и войдите."
         },
         en: {
-          welcomeBadge: "Get started", welcomeTitle: "Welcome", welcomeSub: "Create an account to buy and sell. A username and password are enough — no email required.",
-          newAcc: "Create new account", newAccSub: "Pick a unique username in seconds",
-          hasAcc: "I have an account", hasAccSub: "Sign in with username or email",
+          welcomeBadge: "Get started", welcomeTitle: "Welcome", welcomeSub: "Create an account to buy and sell. Sign in with email and password or Google.",
+          newAcc: "Create new account", newAccSub: "Sign up with your email in seconds",
+          hasAcc: "I have an account", hasAccSub: "Sign in with email or Google",
           how: "How it works?", rules: "Rules", back: "Back",
-          loginBadge: "Welcome back", loginTitle: "Sign in", loginSub: "Enter your username (or email) and password.",
-          regBadge: "Step 1", regTitle: "New account", regSub: "Choose a unique username and a strong password.",
+          loginBadge: "Welcome back", loginTitle: "Sign in", loginSub: "Enter your email (or username) and password.",
+          regBadge: "Step 1", regTitle: "New account", regSub: "Enter a real email address (e.g. Gmail) and a strong password.",
           google: "Continue with Google", or: "or",
-          identity: "Username or email", identityPh: "ali_2026 or name@gmail.com",
-          username: "Username", usernamePh: "e.g. ali_2026", usernameHint: "3-20 chars: Latin letters, digits, _ and dot",
+          identity: "Email (or username)", identityPh: "name@gmail.com",
+          username: "Email address", usernamePh: "name@gmail.com", usernameHint: "e.g. name@gmail.com — password reset links will be sent here",
           password: "Password", passPh: "At least 7 characters", passLogin: "Enter your password", confirmPass: "Confirm password",
           show: "Show", hide: "Hide", suggest: "Suggest strong password",
-          rememberNote: "Remember your password. If you forget it, you can sign back in using the 4 security questions from the next step.",
+          rememberNote: "Use your real email. If you forget your password, a reset link will be sent there (check Spam too).",
           noAcc: "Don't have an account?", haveAcc: "Already have an account?", goReg: "Create account", goLogin: "Sign in",
           first: "First name", last: "Last name", phone: "Phone number",
-          stepAccount: "1. Account", stepProfile: "2. Profile & security",
-          verifyBadge: "Step 2", verifyTitle: "Profile & security", verifySub: "Enter your name and answer 4 security questions to recover access if you forget your password.",
+          stepAccount: "1. Email & password", stepProfile: "2. Personal info",
+          verifyBadge: "Step 2", verifyTitle: "Personal info", verifySub: "Enter your first and last name. Phone number is optional.",
+          verifyNote: "After signup, a verification link will be sent to your email (check Inbox and Spam).",
           color: "Favorite color", securityPhone: "Phone number", verifyButton: "Create account",
-          forgot: "Forgot password?", submitLogin: "Sign in", submitRegister: "Continue"
+          forgot: "Forgot password?", submitLogin: "Sign in", submitRegister: "Continue",
+          recBadge: "Password reset", recTitle: "Forgot password?", recSentTitle: "Reset link sent",
+          recSub: "Enter your registered email. A password reset link will be sent to your inbox (check Spam too).",
+          recSendBtn: "Send reset link", recSending: "Sending…", recResend: "Resend link", recBackLogin: "Back to sign in",
+          recSentText: "received a password reset link.",
+          recSpamTip: "The email may arrive in Inbox or Spam — check both folders. Open the link to set a new password, then sign in."
         }
       })[lang] || {};
       const authGoogle = FB_CFG ? 'fbGo' : (GOOGLE_CLIENT_ID ? null : 'demoGo');
@@ -10293,7 +10346,7 @@ Hozirgi savat: ${cartInfo}.`;
         t.textContent = tr.how;
         s.textContent = "Mini Market platformasida xarid qilish va e'lon joylash juda oson.";
         b.innerHTML = `<div class="auth-info-card">
-        <div class="auth-info-item"><span class="auth-info-num">1</span><div><b>Hisob oching</b><small>Faqat username va kuchli parol tanlang. Xohlasangiz Google orqali ham bir bosishda kirishingiz mumkin.</small></div></div>
+        <div class="auth-info-item"><span class="auth-info-num">1</span><div><b>Hisob oching</b><small>Email va kuchli parol tanlang. Xohlasangiz Google orqali ham bir bosishda kirishingiz mumkin.</small></div></div>
         <div class="auth-info-item"><span class="auth-info-num">2</span><div><b>Mahsulot tanlang yoki soting</b><small>Katalogdan kerakli tovarni toping, Market AI yordamida solishtiring yoki "Sotuvchi bo'lish" orqali o'z mahsulotingizni joylang.</small></div></div>
         <div class="auth-info-item"><span class="auth-info-num">3</span><div><b>Topshirish punktidan oling</b><small>O'zbekistonning 14 hududidagi punktlardan birini tanlang va buyurtma holatini kuzating.</small></div></div>
       </div>
@@ -10317,7 +10370,7 @@ Hozirgi savat: ${cartInfo}.`;
         s.textContent = isReg ? tr.regSub : tr.loginSub;
         if (isReg) {
           b.innerHTML = `<div class="auth-steps"><span class="on">${tr.stepAccount}</span><span>${tr.stepProfile}</span></div>
-        <label class="fld"><span>${tr.username} *</span><input id="demoEmail" type="text" placeholder="${tr.usernamePh}" value="${esc(pending.username || '')}" maxlength="20" autocomplete="username"><div class="fld-hint" id="userHint">${tr.usernameHint}</div></label>
+        <label class="fld"><span>${tr.username} *</span><input id="demoEmail" type="email" inputmode="email" placeholder="${tr.usernamePh}" value="${esc(pending.email || '')}" maxlength="80" autocomplete="email"><div class="fld-hint" id="userHint">${tr.usernameHint}</div></label>
         <label class="fld"><span>${tr.password} *</span><div class="password-wrap"><input id="demoPassword" type="password" placeholder="${tr.passPh}" value="${esc(pending.password || '')}" autocomplete="new-password"><button class="password-toggle" type="button" data-pass-toggle="demoPassword">${eyeSvg}<span>${tr.show}</span></button></div>
           <div class="pw-meter" id="pwMeter" data-lvl="0"><div class="pw-bars"><i></i><i></i><i></i><i></i></div><div class="pw-label">Kamida 7 belgi: kichik harf, bosh harf va raqam</div></div>
         </label>
@@ -10329,7 +10382,7 @@ Hozirgi savat: ${cartInfo}.`;
         <div class="auth-footer-links"><span>${tr.haveAcc}</span><button type="button" class="auth-link" data-auth-mode="login">${tr.goLogin}</button><span>·</span><button type="button" class="auth-link" data-auth-step="welcome">${tr.back}</button></div>`;
           updatePasswordMeterUI();
         } else {
-          b.innerHTML = `<label class="fld"><span>${tr.identity} *</span><input id="demoEmail" type="text" placeholder="${tr.identityPh}" autocomplete="username"></label>
+          b.innerHTML = `<label class="fld"><span>${tr.identity} *</span><input id="demoEmail" type="text" inputmode="email" placeholder="${tr.identityPh}" autocomplete="username"></label>
         <label class="fld"><span>${tr.password} *</span><div class="password-wrap"><input id="demoPassword" type="password" placeholder="${tr.passLogin}" autocomplete="current-password"><button class="password-toggle" type="button" data-pass-toggle="demoPassword">${eyeSvg}<span>${tr.show}</span></button></div></label>
         <div class="auth-options"><button type="button" id="forgotPassword">${tr.forgot}</button></div>
         <div class="err" id="authErr"></div>
@@ -10341,26 +10394,30 @@ Hozirgi savat: ${cartInfo}.`;
         }
       } else if (step === 'verify') {
         const pending = window.mbPendingRegistration || {};
-        const ans = parseSecurityAnswers(pending.securityAnswers);
         if (badge) badge.textContent = tr.verifyBadge;
         t.textContent = tr.verifyTitle;
         s.textContent = tr.verifySub;
         b.innerHTML = `<div class="auth-steps"><span>${tr.stepAccount}</span><span class="on">${tr.stepProfile}</span></div>
+      <label class="fld"><span>${tr.username}</span><input value="${esc(pending.email || '')}" type="email" readonly autocomplete="email"></label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="fld"><span>${tr.first} *</span><input id="regFirst" placeholder="${tr.first}" value="${esc(pending.first || '')}" maxlength="30" autocomplete="given-name"></label><label class="fld"><span>${tr.last} *</span><input id="regLast" placeholder="${tr.last}" value="${esc(pending.last || '')}" maxlength="30" autocomplete="family-name"></label></div>
       <label class="fld"><span>${tr.securityPhone} (ixtiyoriy)</span><div class="phone"><b>+998</b><input id="verifyPhone" inputmode="numeric" placeholder="90 123 45 67" value="${fmtPhone(pending.phone || '')}" maxlength="12" autocomplete="tel-national"></div></label>
-      <div class="sec-q-box">
-        <div class="sec-q-title">Xavfsizlik savollari (4 ta — parol esdan chiqsa kerak bo'ladi)</div>
-        ${SECURITY_QUESTIONS.map((q, i) => `<label class="fld"><span>${q.label} *</span><input id="secQ${i + 1}" placeholder="${q.ph}" value="${esc(ans[q.key] || '')}" maxlength="50" autocomplete="off"></label>`).join('')}
-      </div>
+      <div class="auth-notice"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span>${tr.verifyNote}</span></div>
       <div class="err" id="authErr"></div>
       <button class="prim" id="verifySubmit" type="button">${tr.verifyButton}</button>
       <button class="sec" id="backToStep1" type="button" style="width:100%;margin-top:8px">1-qadamga qaytish</button>`;
         setTimeout(() => $('#regFirst')?.focus(), 200);
       } else if (step === 'recovery') {
         const target = window.mbRecoveryTarget;
-        if (badge) badge.textContent = "Xavfsizlik savollari";
-        t.textContent = target ? "Savollarga javob bering" : "Parolni unutdingizmi?";
-        if (target) {
+        const sentEmail = window.mbRecoverySentEmail;
+        if (badge) badge.textContent = target ? "Xavfsizlik savollari" : tr.recBadge;
+        t.textContent = sentEmail ? tr.recSentTitle : (target ? "Savollarga javob bering" : tr.recTitle);
+        if (sentEmail) {
+          s.textContent = `${sentEmail} ${tr.recSentText}`;
+          b.innerHTML = `<div class="auth-notice"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span>${tr.recSpamTip}</span></div>
+        <div class="err" id="authErr"></div>
+        <button class="prim" id="backToLogin" type="button">${tr.recBackLogin}</button>
+        <button class="sec" id="recoveryResend" type="button" style="width:100%;margin-top:8px">${tr.recResend}</button>`;
+        } else if (target) {
           const ans = parseSecurityAnswers(target.securityAnswers);
           const activeQs = SECURITY_QUESTIONS.filter(q => q.key === 'q1' || !!normalizeAnswer(ans[q.key]));
           s.textContent = `${displayIdentity(target.email)} hisobiga kirish uchun xavfsizlik savollariga to'g'ri javob bering.`;
@@ -10373,11 +10430,11 @@ Hozirgi savat: ${cartInfo}.`;
         <button class="sec" id="recoveryBackIdentity" type="button" style="width:100%;margin-top:8px">Orqaga</button>`;
           setTimeout(() => $('#rec_q1')?.focus(), 200);
         } else {
-          s.textContent = "Username yoki emailingizni kiriting. Keyin xavfsizlik savollari orqali hisobingizga kirasiz.";
-          b.innerHTML = `<label class="fld"><span>${tr.identity} *</span><input id="recoveryIdentity" type="text" value="${esc(window.mbRecoveryPrefill || '')}" placeholder="${tr.identityPh}" autocomplete="username"></label>
+          s.textContent = tr.recSub;
+          b.innerHTML = `<label class="fld"><span>${tr.username} *</span><input id="recoveryIdentity" type="email" inputmode="email" value="${esc(window.mbRecoveryPrefill || '')}" placeholder="${tr.usernamePh}" autocomplete="email"></label>
         <div class="err" id="authErr"></div>
-        <button class="prim" id="recoveryNext" type="button">Davom etish</button>
-        <button class="sec" id="backToLogin" type="button" style="width:100%;margin-top:8px">Kirishga qaytish</button>`;
+        <button class="prim" id="recoveryNext" type="button">${tr.recSendBtn}</button>
+        <button class="sec" id="backToLogin" type="button" style="width:100%;margin-top:8px">${tr.recBackLogin}</button>`;
           setTimeout(() => $('#recoveryIdentity')?.focus(), 200);
         }
       } else if (step === 'setPassword') {
@@ -10392,19 +10449,20 @@ Hozirgi savat: ${cartInfo}.`;
         setTimeout(() => $('#googleNewPassword')?.focus(), 220);
       } else {
         const pending = window.mbPendingProfile || {};
+        const needsLegacySec = isSyntheticEmail(user.email);
         const ans = parseSecurityAnswers(pending.securityAnswers || user.securityAnswers || user.favoriteColor);
         if (badge) badge.textContent = "Profil";
-        t.textContent = "Ma'lumotlaringiz"; s.textContent = "Ism, familiya, telefon (ixtiyoriy) va 4 ta xavfsizlik savolini kiriting.";
+        t.textContent = "Ma'lumotlaringiz"; s.textContent = needsLegacySec ? "Ism, familiya, telefon (ixtiyoriy) va 4 ta xavfsizlik savolini kiriting." : "Ism, familiya va telefon raqamingizni (ixtiyoriy) kiriting.";
         b.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="fld"><span>Ism *</span><input id="pFirst" placeholder="Ismingiz" value="${esc(pending.first || user.first || '')}" maxlength="30" autocomplete="given-name"></label>
       <label class="fld"><span>Familiya *</span><input id="pLast" placeholder="Familiyangiz" value="${esc(pending.last || user.last || '')}" maxlength="30" autocomplete="family-name"></label></div>
       <label class="fld"><span>Telefon raqam (ixtiyoriy)</span><div class="phone"><b>+998</b><input id="pPhone" inputmode="numeric" placeholder="90 123 45 67" value="${fmtPhone(pending.phone || user.phone || '')}" maxlength="12" autocomplete="tel-national"></div></label>
-      <div class="sec-q-box">
+      ${needsLegacySec ? `<div class="sec-q-box">
         <div class="sec-q-title">Xavfsizlik savollari (4 ta)</div>
         ${SECURITY_QUESTIONS.map((q, i) => `<label class="fld"><span>${q.label} *</span><input id="pQ${i + 1}" placeholder="${q.ph}" value="${esc(ans[q.key] || '')}" maxlength="50" autocomplete="off"></label>`).join('')}
-      </div>
+      </div>` : ''}
       <div class="err" id="authErr"></div>
       <button class="prim" id="pSave" type="button">Saqlash va davom etish</button>`;
-        setTimeout(() => { const i = (user.first && user.last) ? $('#pQ1') : $('#pFirst'); if (i) i.focus(); }, 220);
+        setTimeout(() => { const i = (user.first && user.last && needsLegacySec) ? $('#pQ1') : $('#pFirst'); if (i) i.focus(); }, 220);
       }
     }
     const authErr = msg => { const e = $('#authErr'); if (!e) return; e.textContent = window.translateSiteText ? window.translateSiteText(msg) : msg; e.classList.toggle('on', !!msg); };
@@ -10457,24 +10515,27 @@ Hozirgi savat: ${cartInfo}.`;
       Object.entries(guest).forEach(([id, q]) => { cart[id] = (cart[id] || 0) + q; });
       store.set(ukey('mb_cart'), cart); store.set('mb_cart:guest', {});
       favs = new Set(store.get(ukey('mb_favs'), []));
-      const needsSec = !isAdminEmail(user.email) && !normalizeAnswer(parseSecurityAnswers(user.securityAnswers || user.favoriteColor).q1);
+      const needsSec = isSyntheticEmail(user.email) && !isAdminEmail(user.email) && !normalizeAnswer(parseSecurityAnswers(user.securityAnswers || user.favoriteColor).q1);
       if (window.mbNeedsPasswordSetup) {
         authRequired = true; renderAuth('setPassword'); openModal('auth');
       } else if (window.mbPendingRegistration) {
         renderAuth('verify'); openModal('auth');
       } else if (!user.first || !user.last || needsSec) { authRequired = true; renderAuth('profile'); openModal('auth'); } else afterAuth(silent ? '' : 'Xush kelibsiz, ' + user.name.split(' ')[0]);
     }
-    function afterAuth(msg) { authRequired = false; closeModal('auth'); renderAcct(); renderAll(); if (msg) toast(msg); }
+    function afterAuth(msg) { authRequired = false; closeModal('auth'); renderAcct(); renderAll(); if (window.MBHooks && window.MBHooks.onAuthChange) window.MBHooks.onAuthChange(); if (msg) toast(msg); }
     const PHONE_TAKEN = "Bu telefon raqam boshqa akkauntga ulangan. Boshqa raqam kiriting.";
     async function saveProfile() {
       const first = $('#pFirst').value.trim(), last = $('#pLast').value.trim(), ph = digits($('#pPhone').value), name = first + ' ' + last;
+      const needsLegacySec = isSyntheticEmail(user.email);
       const answers = {};
-      SECURITY_QUESTIONS.forEach((q, i) => { answers[q.key] = normalizeAnswer($('#pQ' + (i + 1)) ? $('#pQ' + (i + 1)).value : ''); });
+      if (needsLegacySec) {
+        SECURITY_QUESTIONS.forEach((q, i) => { answers[q.key] = normalizeAnswer($('#pQ' + (i + 1)) ? $('#pQ' + (i + 1)).value : ''); });
+      }
       if (first.length < 2) return authErr('Ismingizni kiriting');
       if (last.length < 2) return authErr('Familiyangizni kiriting');
       if (ph && ph.length !== 9) return authErr("Telefon raqamni to'liq kiriting (9 ta raqam)");
-      if (SECURITY_QUESTIONS.some(q => !answers[q.key])) return authErr("Barcha 4 ta xavfsizlik savoliga javob bering");
-      const encodedSec = encodeSecurityAnswers(answers);
+      if (needsLegacySec && SECURITY_QUESTIONS.some(q => !answers[q.key])) return authErr("Barcha 4 ta xavfsizlik savoliga javob bering");
+      const encodedSec = needsLegacySec ? encodeSecurityAnswers(answers) : (user.favoriteColor || '');
       if (hasFbSession()) {
         const btn = $('#pSave');
         if (btn) btn.disabled = true;
@@ -10484,13 +10545,14 @@ Hozirgi savat: ${cartInfo}.`;
       } else {
         const all = profiles(), me = user.email.toLowerCase();
         if (ph && Object.entries(all).some(([em, p]) => em !== me && p.phone === ph)) return authErr(PHONE_TAKEN);
-        all[me] = { ...(all[me] || {}), name, first, last, phone: ph, favoriteColor: encodedSec, securityAnswers: answers, at: (all[me] && all[me].at) || Date.now() };
+        all[me] = { ...(all[me] || {}), name, first, last, phone: ph, favoriteColor: encodedSec, securityAnswers: needsLegacySec ? answers : (all[me] && all[me].securityAnswers), at: (all[me] && all[me].at) || Date.now() };
         store.set('mb_profiles', all);
       }
-      Object.assign(user, { name, first, last, favoriteColor: encodedSec, securityAnswers: answers });
+      Object.assign(user, { name, first, last, favoriteColor: encodedSec });
+      if (needsLegacySec) user.securityAnswers = answers;
       if (ph) user.phone = ph; else delete user.phone;
       saveSession(user);
-      saveRecoveryRecord({ uid: user.uid || '', email: user.email, name, first, last, phone: ph, securityAnswers: answers });
+      if (needsLegacySec) saveRecoveryRecord({ uid: user.uid || '', email: user.email, name, first, last, phone: ph, securityAnswers: answers });
       afterAuth("Ma'lumotlar saqlandi");
     }
     function signOut() {
@@ -10498,12 +10560,12 @@ Hozirgi savat: ${cartInfo}.`;
       stopMyOrderWatch(); $('#myOrders').classList.remove('on');
       if (FB_CFG && fb.auth) fb.A.signOut(fb.auth).catch(() => { });
       user = null; window.mbNeedsPasswordSetup = false;
-      delete window.mbPendingRegistration; delete window.mbRecoveryTarget;
+      delete window.mbPendingRegistration; delete window.mbRecoveryTarget; delete window.mbRecoverySentEmail;
       saveSession(null);
       authRequired = true; window.mbAuthMode = 'welcome'; renderAuth('welcome');
       cart = store.get(ukey('mb_cart'), {}); favs = new Set(store.get(ukey('mb_favs'), []));
       $('#umenu').classList.remove('on'); closeModal('admin');
-      renderAcct(); renderAll(); openModal('auth'); toast('Akkauntdan chiqdingiz');
+      renderAcct(); renderAll(); openModal('auth'); if (window.MBHooks && window.MBHooks.onAuthChange) window.MBHooks.onAuthChange(); toast('Akkauntdan chiqdingiz');
     }
 
     /* --- admin panel --- */
@@ -10919,14 +10981,14 @@ Hozirgi savat: ${cartInfo}.`;
         const pw = $('#demoPassword')?.value || '';
         if (!id.valid) return authErr(id.error);
         if (window.mbAuthMode === 'register') {
-          if (id.isEmail) return authErr("Ro'yxatdan o'tishda faqat username kiriting (3-20 belgi, @ belgisiz)");
+          if (!id.isEmail) return authErr("Haqiqiy email manzil kiriting (masalan: name@gmail.com)");
           if (FB_CFG && isAdminEmail(id.email)) return authErr("Admin akkauntiga faqat Google orqali kiring.");
           const st = passwordStrength(pw);
           if (!st.ok) return authErr("Parol kamida 7 belgi, kichik harf, bosh harf va raqamdan iborat bo'lsin");
           const confirmation = $('#demoPasswordConfirm')?.value || '';
           if (pw !== confirmation) return authErr("Kiritilgan parollar bir xil emas");
           if (!FB_CFG && profiles()[id.email]) {
-            return authErr("Bu username band. Boshqa username tanlang yoki kirish bo'limiga o'ting.");
+            return authErr("Bu email oldin ro'yxatdan o'tgan. Kirish bo'limiga o'ting.");
           }
           window.mbPendingRegistration = {
             ...(window.mbPendingRegistration || {}),
@@ -10941,7 +11003,7 @@ Hozirgi savat: ${cartInfo}.`;
         else {
           const all = profiles();
           const pr = all[id.email];
-          if (pr && pr.password && pr.password !== pw) return authErr("Username yoki parol noto'g'ri");
+          if (pr && pr.password && pr.password !== pw) return authErr("Email yoki parol noto'g'ri");
           signIn({ email: id.email, name: (pr && pr.name) || id.username });
         }
         return;
@@ -10950,6 +11012,7 @@ Hozirgi savat: ${cartInfo}.`;
         authRequired = !user;
         window.mbRecoveryPrefill = ($('#demoEmail') && $('#demoEmail').value || '').trim();
         delete window.mbRecoveryTarget;
+        delete window.mbRecoverySentEmail;
         renderAuth('recovery');
         openModal('auth');
         return;
@@ -10962,23 +11025,18 @@ Hozirgi savat: ${cartInfo}.`;
         const first = $('#regFirst') ? $('#regFirst').value.trim() : '';
         const last = $('#regLast') ? $('#regLast').value.trim() : '';
         const ph = digits($('#verifyPhone') ? $('#verifyPhone').value : '');
-        const answers = {};
-        SECURITY_QUESTIONS.forEach((q, i) => { answers[q.key] = normalizeAnswer($('#secQ' + (i + 1)) ? $('#secQ' + (i + 1)).value : ''); });
         if (first.length < 2) return authErr('Ismingizni kiriting');
         if (last.length < 2) return authErr('Familiyangizni kiriting');
         if (ph && ph.length !== 9) return authErr("Telefon raqamni to'liq kiriting (9 ta raqam)");
-        if (SECURITY_QUESTIONS.some(q => !answers[q.key])) return authErr("Barcha 4 ta xavfsizlik savoliga javob bering");
-        const encodedSec = encodeSecurityAnswers(answers);
-        pending.first = first; pending.last = last; pending.phone = ph; pending.securityAnswers = answers;
+        pending.first = first; pending.last = last; pending.phone = ph;
         if (!FB_CFG) {
           const all = profiles(), me = pending.email;
-          if (all[me]) return authErr("Bu username band. Boshqa username tanlang.");
+          if (all[me]) return authErr("Bu email oldin ro'yxatdan o'tgan. Kirish bo'limidan foydalaning.");
           if (ph && Object.entries(all).some(([em, p]) => em !== me && p.phone === ph)) return authErr(PHONE_TAKEN);
-          all[me] = { name: first + ' ' + last, first, last, phone: ph, email: me, username: pending.username, password: pending.password, favoriteColor: encodedSec, securityAnswers: answers, at: Date.now() };
+          all[me] = { name: first + ' ' + last, first, last, phone: ph, email: me, username: pending.username, password: pending.password, at: Date.now() };
           store.set('mb_profiles', all);
-          saveRecoveryRecord({ email: me, username: pending.username, name: first + ' ' + last, first, last, phone: ph, securityAnswers: answers });
           delete window.mbPendingRegistration;
-          signIn({ email: me, name: first + ' ' + last, phone: ph, favoriteColor: encodedSec, securityAnswers: answers });
+          signIn({ email: me, name: first + ' ' + last, phone: ph });
           afterAuth("Hisob muvaffaqiyatli yaratildi");
           return;
         }
@@ -10993,15 +11051,18 @@ Hozirgi savat: ${cartInfo}.`;
               const cred = await fb.A.createUserWithEmailAndPassword(fb.auth, pending.email, pending.password);
               currentUser = cred.user || fb.auth.currentUser;
             }
-            await fbSaveProfile(first, last, ph, encodedSec);
+            await fbSaveProfile(first, last, ph, '');
+            try {
+              fb.auth.languageCode = window.mbAuthLang || 'uz';
+              await fb.A.sendEmailVerification(currentUser);
+            } catch (verErr) { console.warn('sendEmailVerification:', verErr); }
             if (!user) user = { email: pending.email, name: first + ' ' + last };
-            Object.assign(user, { uid: currentUser.uid, email: pending.email, name: first + ' ' + last, first, last, favoriteColor: encodedSec, securityAnswers: answers });
+            Object.assign(user, { uid: currentUser.uid, email: pending.email, name: first + ' ' + last, first, last });
             if (ph) user.phone = ph; else delete user.phone;
             saveSession(user);
-            saveRecoveryRecord({ uid: currentUser.uid, email: pending.email, username: pending.username, name: first + ' ' + last, first, last, phone: ph, securityAnswers: answers });
             delete window.mbPendingRegistration;
             fbAuthFlowInProgress = false;
-            afterAuth("Hisob muvaffaqiyatli yaratildi");
+            afterAuth("Hisob yaratildi! Emailingizga tasdiqlash havolasi yuborildi (Spam papkasini ham tekshiring).");
           } catch (e) {
             fbAuthFlowInProgress = false;
             const c = e && e.code;
@@ -11012,7 +11073,7 @@ Hozirgi savat: ${cartInfo}.`;
               authRequired = !user;
               renderAuth('login');
               openModal('auth');
-              return authErr("Bu username band. Kirish bo'limidan foydalaning.");
+              return authErr("Bu email oldin ro'yxatdan o'tgan. Kirish bo'limidan foydalaning.");
             }
             authErr(c === 'phone-taken' ? PHONE_TAKEN : "Saqlab bo'lmadi: " + fbErrMsg(e));
           } finally { if (btn && btn.isConnected) btn.disabled = false; }
@@ -11021,6 +11082,7 @@ Hozirgi savat: ${cartInfo}.`;
       if (e.target.closest('#backToLogin')) {
         authRequired = !user;
         delete window.mbRecoveryTarget;
+        delete window.mbRecoverySentEmail;
         delete window.mbPendingRegistration;
         fbAuthFlowInProgress = false;
         window.mbAuthMode = 'login';
@@ -11032,12 +11094,22 @@ Hozirgi savat: ${cartInfo}.`;
         const id = resolveAuthIdentity($('#recoveryIdentity')?.value);
         if (!id.valid) return authErr(id.error);
         if (isAdminEmail(id.email)) return authErr("Admin akkauntiga faqat Google orqali kiring.");
-        const rec = findRecoveryRecord(id);
-        if (!rec) return authErr("Bu qurilmada ushbu hisobning xavfsizlik savollari topilmadi.");
-        const ans = parseSecurityAnswers(rec.securityAnswers);
-        if (!normalizeAnswer(ans.q1)) return authErr("Bu hisob uchun xavfsizlik savollari saqlanmagan.");
-        window.mbRecoveryTarget = rec;
-        renderAuth('recovery');
+        if (!id.isEmail) {
+          const rec = findRecoveryRecord(id);
+          const ans = rec && parseSecurityAnswers(rec.securityAnswers);
+          if (rec && normalizeAnswer(ans && ans.q1)) {
+            window.mbRecoveryTarget = rec;
+            renderAuth('recovery');
+            return;
+          }
+          return authErr("Parolni tiklash uchun haqiqiy email manzilingizni kiriting (masalan: name@gmail.com).");
+        }
+        sendPasswordResetLink(id.email, e.target.closest('#recoveryNext'));
+        return;
+      }
+      if (e.target.closest('#recoveryResend')) {
+        if (!window.mbRecoverySentEmail) return;
+        sendPasswordResetLink(window.mbRecoverySentEmail, e.target.closest('#recoveryResend'), true);
         return;
       }
       if (e.target.closest('#recoveryBackIdentity')) {
@@ -11080,10 +11152,9 @@ Hozirgi savat: ${cartInfo}.`;
         const hint = $('#userHint');
         if (hint) {
           const raw = e.target.value.trim();
-          if (!raw) { hint.textContent = '3-20 belgi: lotin harflari, raqam, _ va nuqta'; hint.className = 'fld-hint'; }
-          else if (raw.includes('@')) { hint.textContent = "Faqat username kiriting (@ belgisisiz)"; hint.className = 'fld-hint bad'; }
-          else if (/^[a-zA-Z0-9._]{3,20}$/.test(raw)) { hint.textContent = '@' + raw.toLowerCase() + ' — username tayyor'; hint.className = 'fld-hint ok'; }
-          else { hint.textContent = '3-20 belgi: lotin harflari, raqam, _ va nuqta'; hint.className = 'fld-hint bad'; }
+          if (!raw) { hint.textContent = 'Masalan: name@gmail.com — parolni tiklash havolasi shu emailga boradi'; hint.className = 'fld-hint'; }
+          else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) { hint.textContent = raw.toLowerCase() + ' — email tayyor'; hint.className = 'fld-hint ok'; }
+          else { hint.textContent = "To'g'ri email manzil kiriting (masalan: name@gmail.com)"; hint.className = 'fld-hint bad'; }
         }
       }
       if (['demoPassword', 'demoPasswordConfirm'].includes(e.target.id) && window.mbAuthMode === 'register') {
@@ -11184,7 +11255,7 @@ Hozirgi savat: ${cartInfo}.`;
           saveRecoveryRecord({ uid: fu.uid, email: user.email, name: user.name, first: user.first, last: user.last, phone: user.phone || '', securityAnswers: user.favoriteColor });
         }
         cart = { ...store.get(ukey('mb_cart'), {}) }; favs = new Set(store.get(ukey('mb_favs'), [])); renderAcct(); renderAll();
-        const needsSec = !isAdminEmail(user.email) && !normalizeAnswer(parseSecurityAnswers(user.securityAnswers || user.favoriteColor).q1);
+        const needsSec = isSyntheticEmail(user.email) && !isAdminEmail(user.email) && !normalizeAnswer(parseSecurityAnswers(user.securityAnswers || user.favoriteColor).q1);
         if (window.mbPendingRegistration) { renderAuth('verify'); openModal('auth'); }
         else if (needsPasswordSetup) { window.mbNeedsPasswordSetup = true; authRequired = true; renderAuth('setPassword'); openModal('auth'); }
         else if (!user.first || !user.last || needsSec) { authRequired = true; renderAuth('profile'); openModal('auth'); }
@@ -11219,6 +11290,35 @@ Hozirgi savat: ${cartInfo}.`;
               : 'Kirishda xatolik: ' + (c || (e && e.message) || e));
       }
     }
+    async function sendPasswordResetLink(email, btn, isResend = false) {
+      if (!FB_CFG) {
+        return authErr("Mahalliy rejimda email yuborilmaydi. Firebase yoqilganda ishlaydi.");
+      }
+      const prevTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Yuborilmoqda…'; }
+      try {
+        await fbInit();
+        fb.auth.languageCode = window.mbAuthLang || 'uz';
+        await fb.A.sendPasswordResetEmail(fb.auth, email);
+        window.mbRecoverySentEmail = email;
+        if (isResend) toast("Havola qayta yuborildi (Spam papkasini ham tekshiring)");
+        else renderAuth('recovery');
+      } catch (e) {
+        const c = e && e.code;
+        const msg = c === 'auth/invalid-email'
+          ? "To'g'ri email manzil kiriting."
+          : c === 'auth/user-not-found'
+            ? "Bu email bilan ro'yxatdan o'tgan hisob topilmadi."
+            : c === 'auth/too-many-requests'
+              ? "Juda ko'p so'rov yuborildi. Biroz kutib qayta urinib ko'ring."
+              : c === 'auth/operation-not-allowed'
+                ? "Firebase'da Email/Password provayderi yoqilmagan."
+                : "Yuborib bo'lmadi: " + fbErrMsg(e);
+        authErr(msg);
+      } finally {
+        if (btn && btn.isConnected) { btn.disabled = false; if (prevTxt) btn.textContent = prevTxt; }
+      }
+    }
     async function fbEmailAuth(email, password) {
       const btn = $('#authSubmit'); if (btn) btn.disabled = true;
       try {
@@ -11232,7 +11332,7 @@ Hozirgi savat: ${cartInfo}.`;
           : c === 'auth/email-already-in-use'
             ? "Bu username yoki email oldin ro'yxatdan o'tgan. Kirish tugmasini tanlang yoki Google orqali kiring."
             : c === 'auth/invalid-credential' || c === 'auth/wrong-password'
-              ? "Username (yoki email) yoki parol noto'g'ri."
+              ? "Email (yoki username) yoki parol noto'g'ri."
               : c === 'auth/user-not-found'
                 ? "Bunday hisob topilmadi. Avval ro'yxatdan o'ting."
                 : c === 'auth/weak-password'
@@ -11342,11 +11442,13 @@ Hozirgi savat: ${cartInfo}.`;
         id: 'o' + Date.now().toString(36), uid: '', email: user.email, name: user.name, phone: user.phone, status: 'new', created: Date.now(), paymentMethod,
         items: rows.map(r => ({ id: r.x.id, t: r.x.t, q: r.q, p: r.x.p })), sum, ship, total: sum + ship, pickup: pi ? pkName(pi.d) + ', ' + pi.r.name : ''
       };
+      if (window.MBHooks && window.MBHooks.finalizeOrder) window.MBHooks.finalizeOrder(o);
       try {
         if (hasFbSession()) { await fbInit(); const u = fb.auth.currentUser; if (!u) throw new Error('Kirmagansiz'); o.uid = u.uid; await fb.F.setDoc(fb.F.doc(fb.db, 'orders', o.id), o); }
         else { const all = store.get('mb_orders', []); all.unshift(o); store.set('mb_orders', all); }
       } catch (e) { toast(fbErrMsg(e)); return; }
       cart = {}; store.set(ukey('mb_cart'), cart); renderAll(); closeModal('payment'); closeAll(); toast("Buyurtma qabul qilindi! Tez orada bog'lanamiz");
+      if (window.MBHooks && window.MBHooks.onOrderPlaced) window.MBHooks.onOrderPlaced(o);
     }
 
     /* --- admin: buyurtmalar va foydalanuvchilar --- */
@@ -11733,6 +11835,7 @@ Hozirgi savat: ${cartInfo}.`;
     <div id="pdSim"></div>`;
       renderPdGal(x, d); renderPdInfo(x, d); renderPdBuy(x); renderPdSide(x, d); renderPdRev(x, d); renderPdDesc(x, d); renderPdSim(x); renderPdBar(x);
       watchBuy();
+      if (window.MBHooks && window.MBHooks.onRenderPd) window.MBHooks.onRenderPd(x, d);
     }
 
     function renderPdGal(x, d) {
@@ -11865,7 +11968,7 @@ Hozirgi savat: ${cartInfo}.`;
       if (a === 'mo') { pd.mo = +b.dataset.m; renderPdBuy(x); }
       if (a === 'fav') { favs.has(x.id) ? favs.delete(x.id) : favs.add(x.id); store.set(ukey('mb_favs'), [...favs]); renderCounts(); renderGrid(); renderPdBuy(x); }
       if (a === 'add') { setCart(x.id, 1); toast("Savatga qo'shildi"); }
-      if (a === 'buy1') { if (!cart[x.id]) setCart(x.id, 1); openDrawer(); }
+      if (a === 'buy1') { if (window.MBHooks && window.MBHooks.onQuickBuy) { window.MBHooks.onQuickBuy(x); return true; } if (!cart[x.id]) setCart(x.id, 1); openDrawer(); }
       if (a === 'opencart') openDrawer();
       if (a === 'pickup') openPickup();
       if (a === 'toRev') { const r = $('#pdRev'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -11895,6 +11998,17 @@ Hozirgi savat: ${cartInfo}.`;
 
     renderBrands(); renderMega(); renderAll();
     (function () { const p = $('#stP'), c = $('#stC'); if (p) p.textContent = P.length + '+'; if (c) c.textContent = allCats().length + '+'; })();
+    window.MB = {
+      getP: () => P, setP: v => { P = v; },
+      getCart: () => cart, setCart, getFavs: () => favs, getUser: () => user, getS: () => S,
+      getPickup: () => pickup, pkInfo, pkName, daysTxt,
+      detOf, reviewsOf, simOf, withOf, artOf, stockOf, weekOf, ordersOf, imgSrc, catInfo, allCats, starsHTML,
+      cardHTML, renderGrid, renderCart, renderCounts, renderAll, renderPd, renderPdBuy, renderPdRev, renderPdDesc,
+      openDetail, leaveDetail, openDrawer, closeAll, openModal, closeModal, toast, money, esc, store, ukey,
+      hasFbSession, fb, FB_CFG, isAdmin, pdProd, getPd: () => pd, getPdOpen: () => pdOpen,
+      digits, fmtPhone, displayIdentity,
+      renderAuth, openMyOrders, openSellerManager, openPickup, goCat, resetFilters, aiOpen
+    };
     route();
   </script>
   <script>
@@ -11907,6 +12021,7 @@ Hozirgi savat: ${cartInfo}.`;
       } catch (e) { }
     })();
   </script>
+  <script src="features-pro.js"></script>
 </body>
 
 </html>
