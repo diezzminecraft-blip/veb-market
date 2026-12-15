@@ -418,7 +418,7 @@
     const host = $('#proHub');
     if (!host) return;
     const cards = [
-      { id: 'wheel', ic: '🎡', title: "Omad G'ildiragi", sub: "Kupon va bonus yuting", badge: 'YANGI', hot: true },
+      ...(MB.isAdmin() ? [] : [{ id: 'wheel', ic: '🎡', title: "Omad G'ildiragi", sub: "Kupon va bonus yuting", badge: 'YANGI', hot: true }]),
       { id: 'budget', ic: '🧠', title: "Byudjet Konstruktori", sub: "AI to'plam tuzadi", badge: 'PRO', hot: false },
       { id: 'group', ic: '🤝', title: "Birga Arzonroq", sub: "-12% jamoaviy xarid", badge: 'LIVE', hot: true },
       { id: 'visual', ic: '📷', title: "Rasm / Rang Qidiruv", sub: "Foto va artikul bo'yicha", badge: '', hot: false },
@@ -527,8 +527,8 @@
           const id = +card.dataset.id;
           const a = act.dataset.act;
           if (handleCardAct(a, id, act)) return;
-          if (a === 'add') MB.setCart(id, 1);
-          if (a === 'inc') MB.setCart(id, (MB.getCart()[id] || 0) + 1);
+          if (a === 'add') MB.addCartItem(id, 1, "Savatga qo'shildi");
+          if (a === 'inc') MB.addCartItem(id, (MB.getCart()[id] || 0) + 1);
           if (a === 'dec') MB.setCart(id, (MB.getCart()[id] || 0) - 1);
           if (a === 'fav') {
             const favs = MB.getFavs();
@@ -620,7 +620,7 @@
     `, 'wide');
     $('#proModalBody').onclick = e => {
       const b = e.target.closest('[data-cmp-add]');
-      if (b) { MB.setCart(+b.dataset.cmpAdd, 1); MB.toast("Savatga qo'shildi"); }
+      if (b) MB.addCartItem(+b.dataset.cmpAdd, 1, "Savatga qo'shildi");
     };
   }
 
@@ -652,8 +652,7 @@
     `);
     $('#qvBuy1')?.addEventListener('click', () => { closeProModal(); openQuickBuyModal(x); });
     $('#qvAdd')?.addEventListener('click', () => {
-      MB.setCart(x.id, (MB.getCart()[x.id] || 0) + 1);
-      MB.toast("Savatga qo'shildi");
+      if (!MB.addCartItem(x.id, (MB.getCart()[x.id] || 0) + 1, "Savatga qo'shildi")) return;
       closeProModal();
     });
     $('#qvFull')?.addEventListener('click', () => { closeProModal(); MB.openDetail(x.id); });
@@ -907,6 +906,7 @@
 
   async function openQuickBuyModal(x) {
     if (!x) return;
+    if (MB.isOwnProduct(x)) { MB.toast("O'zingiz joylagan mahsulotni xarid qila olmaysiz"); return; }
     const u = MB.getUser();
     const d = MB.detOf(x);
     const pd = MB.getPd ? MB.getPd() : {};
@@ -944,6 +944,7 @@
 
     $('#qbPhone')?.addEventListener('input', e => { e.target.value = MB.fmtPhone(e.target.value); });
     $('#qbSubmit')?.addEventListener('click', async () => {
+      if (MB.isOwnProduct(x)) { MB.toast("O'zingiz joylagan mahsulotni xarid qila olmaysiz"); return; }
       const name = ($('#qbName')?.value || '').trim();
       const phone = MB.digits($('#qbPhone')?.value || '');
       const qty = Math.max(1, parseInt($('#qbQty')?.value, 10) || 1);
@@ -1105,6 +1106,7 @@
   ];
 
   function openWheelAndQuests() {
+    if (MB.isAdmin()) return;
     const w = getWallet();
     const quests = store.get(questKey(), {});
     const today = new Date().toISOString().slice(0, 10);
@@ -1240,10 +1242,11 @@
 
       applyCurrencyToDom($('#proModalCard'));
       $('#bbAddAll')?.addEventListener('click', () => {
-        picked.forEach(p => MB.setCart(p.id, (MB.getCart()[p.id] || 0) + 1));
+        const addedCount = picked.filter(p => MB.addCartItem(p.id, (MB.getCart()[p.id] || 0) + 1)).length;
+        if (!addedCount) return;
         closeProModal();
         MB.openDrawer();
-        MB.toast(`${picked.length} ta mahsulot savatga qo'shildi!`);
+        MB.toast(`${addedCount} ta mahsulot savatga qo'shildi!`);
       });
     };
     $('#bbBuild')?.addEventListener('click', build);
@@ -1315,8 +1318,8 @@
       openGroupBuyModal(x.id);
     });
     $('#gbClaim')?.addEventListener('click', () => {
+      if (!MB.addCartItem(x.id, (MB.getCart()[x.id] || 0) + 1)) return;
       activePromo = resolveCoupon('GROUP12');
-      MB.setCart(x.id, (MB.getCart()[x.id] || 0) + 1);
       closeProModal();
       MB.openDrawer();
       MB.toast('Jamoaviy chegirma qo‘llandi!');
@@ -1336,7 +1339,7 @@
 
     const actions = [
       { label: "🌙 Tungi / Kunduzgi rejimni almashtirish", kbd: 'Tema', run: () => $('#themeToggle')?.click() },
-      { label: "🎡 Omad G'ildiragi va Kvestlar", kbd: 'Bonus', run: openWheelAndQuests },
+      ...(MB.isAdmin() ? [] : [{ label: "🎡 Omad G'ildiragi va Kvestlar", kbd: 'Bonus', run: openWheelAndQuests }]),
       { label: "🧠 Aqlli Byudjet Konstruktori", kbd: 'AI', run: openBudgetBuilder },
       { label: "🤝 Birga Arzonroq (Jamoaviy xarid)", kbd: '-12%', run: () => openGroupBuyModal() },
       { label: "📷 Rasm va Rang bo'yicha qidiruv", kbd: 'Foto', run: openVisualSearch },
@@ -1671,8 +1674,8 @@
         addCoupon(code, `${MB.money(diff)} so'm shaxsiy savdo chegirmasi`, 'flat', diff);
         rep.innerHTML = `<div class="ai-mod-card ok"><b>🤝 Kelishdik!</b><p>Sotuvchi ${formatCur(offer)} narxiga rozi bo'ldi. Shaxsiy promo-kodingiz: <b>${code}</b></p><button type="button" class="prim" id="bgUseNow" style="margin-top:8px">Savatga qo'shib qo'llash</button></div>`;
         $('#bgUseNow')?.addEventListener('click', () => {
+          if (!MB.addCartItem(x.id, (MB.getCart()[x.id] || 0) + 1)) return;
           activePromo = resolveCoupon(code);
-          MB.setCart(x.id, (MB.getCart()[x.id] || 0) + 1);
           closeProModal();
           MB.openDrawer();
         });
@@ -1701,6 +1704,7 @@
     onRenderPd: enhancePdp,
     onQuickBuy: openQuickBuyModal,
     userMenuExtra: () => {
+      if (MB.isAdmin()) return '';
       const w = getWallet();
       return `<button class="mb" data-u="pro_wallet">🎁 Bonuslar: ${formatCur(w.points)}</button><button class="mb" data-u="pro_wheel">🎡 Omad g'ildiragi</button>`;
     },

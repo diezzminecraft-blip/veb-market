@@ -9415,7 +9415,7 @@
       return list.sort(by[S.sort]);
     }
     function cardHTML(x, i) {
-      const q = cart[x.id] || 0;
+      const own = isOwnProduct(x), q = own ? 0 : (cart[x.id] || 0);
       const tags = (x.d ? `<span class="tag">-${x.d}%</span>` : '') + (x.tag === 'new' ? '<span class="tag new">Yangi</span>' : '') + (x.tag === 'hit' ? '<span class="tag hit">Xit</span>' : '');
       return `<article class="card" data-id="${x.id}" style="animation-delay:${Math.min(i, 10) * 35}ms">
     <div class="media${x.cover ? ' cover' : ''}" style="--tint:${catInfo(x.c).color}">
@@ -9433,8 +9433,8 @@
       <h3 class="title"><a href="#/p/${x.id}">${esc(x.t)}</a></h3>
       <div class="inst${x.inst ? '' : ' ph'}">12 oy × ${money(x.inst)} so'm</div>
       <div class="price"><s>${x.old ? money(x.old) + " so'm" : ''}</s><b>${money(x.p)} so'm</b></div>
-      <div class="product-owner">${esc(productOwner(x))}</div>
-      ${q ? `<div class="step"><button data-act="dec" aria-label="Kamaytirish">${I.minus}</button><span>${q}</span><button data-act="inc" aria-label="Ko'paytirish">${I.plus}</button></div>`
+      <div class="product-owner">${own ? 'Bu sizning mahsulotingiz' : esc(productOwner(x))}</div>
+      ${own ? '' : q ? `<div class="step"><button data-act="dec" aria-label="Kamaytirish">${I.minus}</button><span>${q}</span><button data-act="inc" aria-label="Ko'paytirish">${I.plus}</button></div>`
           : `<button class="add" data-act="add">${I.cart}Savatga</button>`}
     </div>
   </article>`;
@@ -9471,6 +9471,7 @@
       $('#hfav').classList.toggle('on', S.fav);
     }
     function renderCart() {
+      if (removeOwnProductsFromCart()) toast("O'zingiz joylagan mahsulot savatdan olib tashlandi");
       const rows = Object.entries(cart).map(([id, q]) => ({ x: P.find(p => p.id == id), q })).filter(r => r.x);
       const n = rows.reduce((a, r) => a + r.q, 0);
       const sum = rows.reduce((a, r) => a + r.q * r.x.p, 0);
@@ -9504,8 +9505,18 @@
     function renderAll() { if (S.cat !== 'Barchasi' && !allCats().some(c => c.name === S.cat)) S.cat = 'Barchasi'; renderGrid(); renderCounts(); renderCart(); renderChips(); if (pdOpen) renderPd(); if (checkoutOpen) renderCheckout(); }
 
     /* ============ ACTIONS ============ */
-    function setCart(id, q) { if (q <= 0) delete cart[id]; else cart[id] = q; store.set(ukey('mb_cart'), cart); renderGrid(); renderCounts(); renderCart(); if (pdOpen) refreshPd(); if (checkoutOpen) renderCheckout(); }
+    function setCart(id, q) {
+      if (q > 0 && isOwnProduct(P.find(p => p.id == id))) return false;
+      if (q <= 0) delete cart[id]; else cart[id] = q;
+      store.set(ukey('mb_cart'), cart); renderGrid(); renderCounts(); renderCart(); if (pdOpen) refreshPd(); if (checkoutOpen) renderCheckout();
+      return true;
+    }
     function toast(msg) { const t = $('#toast'); t.innerHTML = I.check.replace('<svg', '<svg width="18" height="18" stroke-width="2.600"') + msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2000); }
+    function addCartItem(id, q, successMessage) {
+      if (!setCart(id, q)) { toast("O'zingiz joylagan mahsulotni xarid qila olmaysiz"); return false; }
+      if (successMessage) toast(successMessage);
+      return true;
+    }
     function openDrawer() { if (location.hash === '#/checkout') showCheckout(); else location.hash = '#/checkout'; }
     function closeAll() { $('#drawer').classList.remove('open'); $('#filters').classList.remove('open'); $('#ov').classList.remove('on'); $('#mega').classList.remove('open'); $('#catbtn').classList.remove('on'); }
     function goCat(c) { leaveDetail(); leaveCheckout(); S.cat = c; S.fav = false; renderGrid(); renderChips(); renderCounts(); closeAll(); document.querySelector('.layout').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -9520,8 +9531,8 @@
       const a = btn.dataset.act;
       if (window.MBHooks && window.MBHooks.onItemAct && window.MBHooks.onItemAct(a, id, btn)) return;
       if (a === 'fav') { favs.has(id) ? favs.delete(id) : favs.add(id); store.set(ukey('mb_favs'), [...favs]); btn.classList.toggle('on'); renderCounts(); if (S.fav) renderGrid(); }
-      if (a === 'add') { setCart(id, 1); toast("Savatga qo'shildi"); }
-      if (a === 'inc') setCart(id, (cart[id] || 0) + 1);
+      if (a === 'add') addCartItem(id, 1, "Savatga qo'shildi");
+      if (a === 'inc') addCartItem(id, (cart[id] || 0) + 1);
       if (a === 'dec') setCart(id, (cart[id] || 0) - 1);
       if (a === 'rm') setCart(id, 0);
       if (a === 'aedit' && isAdmin()) { admForm(id); openModal('admin'); }
@@ -9740,7 +9751,8 @@ Hozirgi savat: ${cartInfo}.`;
           inputSchema: { type: 'object', properties: { id: { type: 'number' }, quantity: { type: 'number' } }, required: ['id'] },
           execute: ({ id, quantity = 1 }) => {
             const x = P.find(p => p.id === id); if (!x) throw new Error('Mahsulot topilmadi');
-            setCart(id, (cart[id] || 0) + Math.max(1, quantity)); toast("Savatga qo'shildi"); return { ok: true, cart: cartList() };
+            if (!addCartItem(id, (cart[id] || 0) + Math.max(1, quantity), "Savatga qo'shildi")) return { ok: false, error: "O'zingiz joylagan mahsulotni xarid qila olmaysiz" };
+            return { ok: true, cart: cartList() };
           }
         },
       ];
@@ -9780,7 +9792,7 @@ Hozirgi savat: ${cartInfo}.`;
         else if (/oxirgi/.test(t) && aiMem.lastIds.length) target = P.find(p => p.id === aiMem.lastIds[aiMem.lastIds.length - 1]);
         if (!target) target = P.find(p => t.includes(nrm(p.t.split(',')[0].slice(0, 14)))) || (aiMem.lastIds[0] ? P.find(p => p.id === aiMem.lastIds[0]) : null) || activeProd;
         if (target) {
-          setCart(target.id, (cart[target.id] || 0) + 1);
+          if (!addCartItem(target.id, (cart[target.id] || 0) + 1)) return { reply: "O'zingiz joylagan mahsulotni xarid qila olmaysiz.", ids: [] };
           return { reply: `**${target.t}** savatingizga qo'shildi (${money(target.p)} so'm). Savatda hozir jami ${Object.values(cart).reduce((a, b) => a + b, 0)} ta mahsulot bor.`, ids: [target.id] };
         }
       }
@@ -10014,7 +10026,9 @@ Hozirgi savat: ${cartInfo}.`;
       typing.remove();
       if (res.add_id) {
         const item = P.find(p => p.id == res.add_id);
-        if (item) { setCart(item.id, (cart[item.id] || 0) + 1); toast("Savatga qo'shildi"); }
+        if (item) {
+          if (!addCartItem(item.id, (cart[item.id] || 0) + 1, "Savatga qo'shildi")) res.reply = "O'zingiz joylagan mahsulotni xarid qila olmaysiz.";
+        }
       }
       const reply = (res.reply || '').trim() || 'Mana, topganlarim:';
       if (!bubble) bubble = addMsg('bot', '');
@@ -10035,7 +10049,8 @@ Hozirgi savat: ${cartInfo}.`;
       const s = e.target.closest('.aisug button'); if (s) return aiSend(s.textContent);
       const b = e.target.closest('[data-aadd]');
       if (b) {
-        const id = +b.closest('[data-id]').dataset.id; setCart(id, (cart[id] || 0) + 1); toast("Savatga qo'shildi");
+        const id = +b.closest('[data-id]').dataset.id;
+        if (!addCartItem(id, (cart[id] || 0) + 1, "Savatga qo'shildi")) return;
         b.classList.add('added'); b.innerHTML = I.check; aiStatus();
         setTimeout(() => { b.classList.remove('added'); b.innerHTML = I.cart; }, 1400);
         return;
@@ -10079,6 +10094,19 @@ Hozirgi savat: ${cartInfo}.`;
     const ownsProduct = x => !!x && !!user && (FB_CFG && user.authProvider !== 'security-questions'
       ? !!user.uid && x.ownerUid === user.uid
       : ((!!user.uid && x.ownerUid === user.uid) || String(x.ownerEmail || '').toLowerCase() === user.email.toLowerCase()));
+    const isOwnProduct = x => !!x && !!user && (
+      (!!user.uid && !!x.ownerUid && String(x.ownerUid) === String(user.uid))
+      || (!!x.ownerEmail && String(x.ownerEmail).toLowerCase() === String(user.email || '').toLowerCase())
+      || (isAdmin() && !x.ownerUid && !x.ownerEmail)
+    );
+    function removeOwnProductsFromCart() {
+      let removed = false;
+      Object.keys(cart).forEach(id => {
+        if (isOwnProduct(P.find(p => p.id == id))) { delete cart[id]; removed = true; }
+      });
+      if (removed) { store.set(ukey('mb_cart'), cart); renderCounts(); }
+      return removed;
+    }
     const hasFbSession = () => !!(FB_CFG && fb.auth && fb.auth.currentUser && (!user || !user.uid || fb.auth.currentUser.uid === user.uid));
     const USER_EMAIL_DOMAIN = '@username.minimarket.uz';
     const isSyntheticEmail = em => String(em || '').trim().toLowerCase().endsWith(USER_EMAIL_DOMAIN);
@@ -11537,6 +11565,7 @@ Hozirgi savat: ${cartInfo}.`;
       if (!user) { toast('Buyurtma berish uchun avval kiring'); renderAuth('login'); openModal('auth'); return; }
       const allowedPay = ['phone', 'card', 'cash', 'installment'];
       if (!allowedPay.includes(paymentMethod)) return showPayErr("To'lov usulini tanlang");
+      if (removeOwnProductsFromCart()) { renderAll(); toast("O'zingiz joylagan mahsulotni xarid qilib bo'lmaydi"); return; }
       const rows = Object.entries(cart).map(([id, q]) => ({ x: P.find(p => p.id == id), q })).filter(r => r.x);
       if (!rows.length) return;
       const sum = rows.reduce((a, r) => a + r.q * r.x.p, 0);
@@ -12020,6 +12049,7 @@ Hozirgi savat: ${cartInfo}.`;
     function renderCheckout() {
       const root = $('#checkoutPage');
       if (!root) return;
+      if (removeOwnProductsFromCart()) toast("O'zingiz joylagan mahsulot savatdan olib tashlandi");
       document.title = 'Savatcha va buyurtma — Mini Market';
       const rows = Object.entries(cart).map(([id, q]) => ({ x: P.find(p => p.id == id), q })).filter(r => r.x);
       const n = rows.reduce((a, r) => a + r.q, 0);
@@ -12413,14 +12443,14 @@ Hozirgi savat: ${cartInfo}.`;
     function buySub() { const pi = pkInfo(); return pi ? daysTxt(pi.days) + ' topshirib beramiz' : 'Punktni tanlang — muddati aniqlanadi'; }
     function renderPdBuy(x) {
       if (!x) x = pdProd(); if (!x) return;
-      const q = cart[x.id] || 0, fav = favs.has(x.id), wk = weekOf(x);
+      const own = isOwnProduct(x), q = own ? 0 : (cart[x.id] || 0), fav = favs.has(x.id), wk = weekOf(x);
       $('#pdBuy').innerHTML = `
     <div class="pd-price"><b>${money(x.p)} so'm</b>${x.old ? `<s>${money(x.old)} so'm</s><em>-${x.d}%</em>` : ''}</div>
     ${x.d ? `<div class="pd-promo"><span>Noyabr chegirmalari</span>${PI.arrow}</div>` : ''}
     ${x.inst ? `<div class="pd-inst"><div class="seg">${MONTHS.map(m => `<button type="button" class="${m === pd.mo ? 'on' : ''}" data-pd="mo" data-m="${m}">${m} oy</button>`).join('')}</div>
       <div class="line"><mark>${money(Math.ceil(x.p / pd.mo / 1000) * 1000)} so'm</mark><span>× ${pd.mo} oy</span><small>0% ustama</small></div></div>` : ''}
-    <div class="pd-btns"><button type="button" class="pd-one" data-pd="buy1">1 klikda xarid qilish</button><button type="button" class="pd-fav${fav ? ' on' : ''}" data-pd="fav" aria-label="Sevimlilarga">${I.heart}</button></div>
-    ${q ? `<div class="pd-cartrow" data-id="${x.id}"><div class="step"><button type="button" data-act="dec" aria-label="Kamaytirish">${I.minus}</button><span>${q}</span><button type="button" data-act="inc" aria-label="Ko'paytirish">${I.plus}</button></div><button type="button" class="pd-go" data-pd="opencart">Savatni ochish</button></div>`
+    <div class="pd-btns">${own ? '<span class="product-owner">Bu sizning mahsulotingiz</span>' : '<button type="button" class="pd-one" data-pd="buy1">1 klikda xarid qilish</button>'}<button type="button" class="pd-fav${fav ? ' on' : ''}" data-pd="fav" aria-label="Sevimlilarga">${I.heart}</button></div>
+    ${own ? '' : q ? `<div class="pd-cartrow" data-id="${x.id}"><div class="step"><button type="button" data-act="dec" aria-label="Kamaytirish">${I.minus}</button><span>${q}</span><button type="button" data-act="inc" aria-label="Ko'paytirish">${I.plus}</button></div><button type="button" class="pd-go" data-pd="opencart">Savatni ochish</button></div>`
           : `<button type="button" class="pd-add" data-pd="add"><b>Savatga qo'shish</b><small>${esc(buySub())}</small></button>`}
     <ul class="pd-facts"><li><span class="fi">${PI.ok}</span>${stockOf(x)} dona xarid qilish mumkin</li>${wk ? `<li><span class="fi b">${PI.bag}</span>Bu haftada ${wk} kishi sotib oldi</li>` : ''}</ul>`;
     }
@@ -12483,11 +12513,11 @@ Hozirgi savat: ${cartInfo}.`;
     }
     function renderPdBar(x) {
       if (!x) x = pdProd(); if (!x) return;
-      const q = cart[x.id] || 0, d = detOf(x);
+      const own = isOwnProduct(x), q = own ? 0 : (cart[x.id] || 0), d = detOf(x);
       $('#pdbar').innerHTML = `<div class="wrap"><img src="${imgSrc({ img: d.imgs[0] })}" alt="">
     <div class="t"><b>${esc(x.t)}</b><span>${x.rv ? '★ ' + x.r.toFixed(1) + ' (' + money(x.rv) + ' sharh)' : 'Yangi mahsulot'}</span></div>
     <div class="p"><b>${money(x.p)} so'm</b>${x.old ? `<s>${money(x.old)} so'm</s>` : ''}</div>
-    <button type="button" class="go2" data-pd="${q ? 'opencart' : 'add'}">${q ? 'Savatni ochish' : "Savatga qo'shish"}</button></div>`;
+    ${own ? '<button type="button" class="go2" disabled>O&#39;zingizning mahsulotingiz</button>' : `<button type="button" class="go2" data-pd="${q ? 'opencart' : 'add'}">${q ? 'Savatni ochish' : "Savatga qo'shish"}</button>`}</div>`;
     }
     function refreshPd() { const x = pdProd(); if (!x) return; renderPdBuy(x); renderPdSim(x); renderPdBar(x); }
 
@@ -12513,8 +12543,8 @@ Hozirgi savat: ${cartInfo}.`;
       if (a === 'mem') { pd.mi = i; renderPdInfo(x, d); }
       if (a === 'mo') { pd.mo = +b.dataset.m; renderPdBuy(x); }
       if (a === 'fav') { favs.has(x.id) ? favs.delete(x.id) : favs.add(x.id); store.set(ukey('mb_favs'), [...favs]); renderCounts(); renderGrid(); renderPdBuy(x); }
-      if (a === 'add') { setCart(x.id, 1); toast("Savatga qo'shildi"); }
-      if (a === 'buy1') { if (window.MBHooks && window.MBHooks.onQuickBuy) { window.MBHooks.onQuickBuy(x); return true; } if (!cart[x.id]) setCart(x.id, 1); openDrawer(); }
+      if (a === 'add') addCartItem(x.id, 1, "Savatga qo'shildi");
+      if (a === 'buy1') { if (window.MBHooks && window.MBHooks.onQuickBuy) { window.MBHooks.onQuickBuy(x); return true; } if (!cart[x.id] && !addCartItem(x.id, 1)) return true; openDrawer(); }
       if (a === 'opencart') openDrawer();
       if (a === 'pickup') openPickup();
       if (a === 'toRev') { const r = $('#pdRev'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -12546,7 +12576,7 @@ Hozirgi savat: ${cartInfo}.`;
     (function () { const p = $('#stP'), c = $('#stC'); if (p) p.textContent = P.length + '+'; if (c) c.textContent = allCats().length + '+'; })();
     window.MB = {
       getP: () => P, setP: v => { P = v; },
-      getCart: () => cart, setCart, getFavs: () => favs, getUser: () => user, getS: () => S,
+      getCart: () => cart, setCart, addCartItem, isOwnProduct, getFavs: () => favs, getUser: () => user, getS: () => S,
       getPickup: () => pickup, pkInfo, pkName, daysTxt,
       detOf, reviewsOf, simOf, withOf, artOf, stockOf, weekOf, ordersOf, imgSrc, catInfo, allCats, starsHTML,
       cardHTML, renderGrid, renderCart, renderCounts, renderAll, renderPd, renderPdBuy, renderPdRev, renderPdDesc,
