@@ -1346,7 +1346,6 @@
       { label: "⚖️ Mahsulotlarni taqqoslash", kbd: 'Compare', run: openCompareModal },
       { label: "🛒 Savatni ochish", kbd: 'Cart', run: MB.openDrawer },
       { label: "🤖 Market AI bilan suhbat", kbd: 'Chat', run: () => MB.aiOpen(true) },
-      ...(MB.isAdmin() ? [{ label: "🔒 Maxfiy buyurtmalar chati", kbd: 'Admin', run: () => MB.openAdminChat && MB.openAdminChat() }] : []),
       { label: "📦 Buyurtmani kuzatish", kbd: 'Order', run: () => openOrderTracker() }
     ];
 

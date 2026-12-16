@@ -9321,7 +9321,7 @@
         if (typeof renderAcct === 'function') renderAcct();
         if (typeof renderPickupUI === 'function') renderPickupUI();
         if ($('#admin') && $('#admin').classList.contains('on')) {
-          if (admView === 'orders' && typeof admOrders === 'function') admOrders();
+          if (admView === 'chat' && typeof admChat === 'function') admChat();
           else if (admView === 'users' && typeof admUsers === 'function') admUsers();
           else if (admView === 'list' && typeof admList === 'function') admList();
         }
@@ -10269,9 +10269,8 @@ Hozirgi savat: ${cartInfo}.`;
       m.innerHTML = `<div class="uhead"><div class="av">${avatar(user)}</div><div><b>${esc(user.name)}</b><small>${esc(displayIdentity(user.email))}</small><br><span class="role ${a ? 'admin' : 'buyer'}">${a ? 'Admin' : 'Xaridor'}</span></div></div>
     <div class="row"><span>Telefon</span><b>+998 ${fmtPhone(user.phone || '')}</b></div>
     ${window.MBHooks && window.MBHooks.userMenuExtra ? window.MBHooks.userMenuExtra() : ''}
-    <button class="mb" data-u="orders">Buyurtmalarim</button>
-    <button class="mb" data-u="seller">Mahsulotlarim / e'lon berish</button>
-    ${a ? `<button class="mb" data-u="admin">${I.box}Admin panel${ordBadge(ordCount())}</button><button class="mb" data-u="admin_chat">🔒 Maxfiy chat${ordBadge(ordCount())}</button>` : ''}
+    ${a ? '' : `<button class="mb" data-u="orders">Buyurtmalarim</button><button class="mb" data-u="seller">Mahsulotlarim / e'lon berish</button>`}
+    ${a ? `<button class="mb" data-u="admin">${I.box}Admin panel${ordBadge(ordCount())}</button>` : ''}
     <button class="mb" data-u="edit">${I.edit}Ma'lumotlarni tahrirlash</button>
     <button class="mb" data-u="out" style="color:var(--red)">${I.out}Chiqish</button>`;
       m.classList.add('on');
@@ -11022,7 +11021,6 @@ Hozirgi savat: ${cartInfo}.`;
       const b = e.target.closest('[data-u]'); if (!b) return; const a = b.dataset.u;
       $('#umenu').classList.remove('on');
       if (a === 'admin') openAdmin();
-      if (a === 'admin_chat') { if (!isAdmin()) return; admChat(); openModal('admin'); }
       if (a === 'orders') openMyOrders();
       if (a === 'seller') openSellerManager();
       if (a === 'edit') { renderAuth('profile'); openModal('auth'); }
@@ -11296,7 +11294,7 @@ Hozirgi savat: ${cartInfo}.`;
     });
     $('#admBody').addEventListener('click', e => {
       if (!isAdmin()) return;
-      const tb = e.target.closest('[data-tab]'); if (tb) { const k = tb.dataset.tab; return k === 'orders' ? admOrders() : k === 'chat' ? admChat() : k === 'users' ? admUsers() : admList(); }
+      const tb = e.target.closest('[data-tab]'); if (tb) { const k = tb.dataset.tab; return k === 'chat' ? admChat() : k === 'users' ? admUsers() : admList(); }
       const cf = e.target.closest('[data-chat-f]'); if (cf) { admChatFilter = cf.dataset.chatF; admChat(); return; }
       const cs = e.target.closest('[data-chat-st]'); if (cs) { const card = cs.closest('[data-oid]'); if (card) setOrderStatus(card.dataset.oid, cs.dataset.chatSt); return; }
       const row = e.target.closest('.admrow'); const act = e.target.closest('[data-a]');
@@ -11646,10 +11644,8 @@ Hozirgi savat: ${cartInfo}.`;
     function renderOrdBadge() {
       const n = ordCount();
       $('#admlink').innerHTML = 'Admin panel' + ordBadge(n);
-      const t = document.querySelector('#admBody [data-tab="orders"]');
-      if (t) t.innerHTML = 'Buyurtmalar' + ordBadge(n);
       const tc = document.querySelector('#admBody [data-tab="chat"]');
-      if (tc) tc.innerHTML = '🔒 Maxfiy chat' + ordBadge(n);
+      if (tc) tc.innerHTML = '🔒 Buyurtmalar' + ordBadge(n);
     }
     function ordWatch() {
       if (!FB_CFG) return;
@@ -11667,8 +11663,7 @@ Hozirgi savat: ${cartInfo}.`;
         ordFirst = false;
         renderOrdBadge();
         if ($('#admin').classList.contains('on')) {
-          if (admView === 'orders') $('#admBody').innerHTML = admTabs('orders') + ordHTML(list);
-          else if (admView === 'chat') {
+          if (admView === 'chat') {
             $('#admBody').innerHTML = admTabs('chat') + admChatHTML(list);
             const box = $('#admChatMsgs'); if (box) box.scrollTop = box.scrollHeight;
           }
@@ -11676,7 +11671,7 @@ Hozirgi savat: ${cartInfo}.`;
       }, () => { ordUnsub = null; });
     }
 
-    const admTabs = a => `<div class="admtabs">${[['list', 'Mahsulotlar'], ['orders', 'Buyurtmalar'], ['chat', '🔒 Maxfiy chat'], ['users', 'Foydalanuvchilar']].map(([k, l]) => `<button type="button" class="${k === a ? 'on' : ''}" data-tab="${k}">${l}${(k === 'orders' || k === 'chat') ? ordBadge(ordCount()) : ''}</button>`).join('')}</div>`;
+    const admTabs = a => `<div class="admtabs">${[['list', 'Mahsulotlar'], ['chat', '🔒 Buyurtmalar'], ['users', 'Foydalanuvchilar']].map(([k, l]) => `<button type="button" class="${k === a ? 'on' : ''}" data-tab="${k}">${l}${k === 'chat' ? ordBadge(ordCount()) : ''}</button>`).join('')}</div>`;
     async function admLoad(tab, name, mk) {
       admView = tab; $('#admBody').innerHTML = admTabs(tab) + '<p class="sub">Yuklanmoqda…</p>';
       let authDetails = '';
@@ -11700,23 +11695,6 @@ Hozirgi savat: ${cartInfo}.`;
       }
     }
     const itemName = i => String(i.t || '').split(',')[0].trim();
-    const ordHTML = list => {
-      list.sort((a, b) => b.created - a.created);
-      const rev = list.filter(o => o.status !== 'cancel').reduce((a, o) => a + o.total, 0);
-      return `<div class="admstats"><div><b>${list.length}</b><small>Buyurtmalar</small></div><div><b>${list.filter(o => o.status === 'new').length}</b><small>Yangi</small></div><div><b>${money(rev)}</b><small>Jami, so'm</small></div></div>` +
-        (list.length ? `<div class="admtbl">${list.map(o => {
-          const ph = digits(o.phone);
-          return `<div class="ord${o.status === 'new' ? ' is-new' : ''}" data-oid="${E(o.id)}">
-        <div class="oh"><span class="st">${E(ST[o.status] || o.status)}</span><small>${new Date(o.created).toLocaleString(window.mbSiteLang || 'uz')}</small></div>
-        <div class="osay"><b>${E(o.email)}</b> xarid qildi: ${o.items.map(i => `<b>${E(itemName(i))}</b>${i.q > 1 ? ' × ' + i.q : ''}`).join(', ')}</div>
-        <div class="oph">Telefon: <a href="tel:+998${ph}">+998 ${fmtPhone(ph)}</a> · ${E(o.name)}</div>
-        <small><span>Topshirish punkti:</span> ${E(o.pickup || 'tanlanmagan')}</small>
-        <small><span>To'lov usuli:</span> <b>${PAY_LABEL[o.paymentMethod] || '—'}</b></small>
-        <div class="oh"><b>${money(o.total)} so'm</b><select data-st ${ADMIN_ORDER_NEXT[o.status] ? '' : 'disabled'}>${ADMIN_ORDER_NEXT[o.status]
-              ? `<option value="" selected disabled>${ST[o.status]}</option>${ADMIN_ORDER_NEXT[o.status].map(k => `<option value="${k}">${ST[k]}</option>`).join('')}`
-              : `<option selected>${ST[o.status] || E(o.status)}</option>`}</select></div></div>`;
-        }).join('')}</div>` : '<p class="sub">Hozircha buyurtma yo\'q</p>');
-    };
     const admChatHTML = list => {
       const sorted = [...list].sort((a, b) => (a.created || 0) - (b.created || 0));
       const newCnt = sorted.filter(o => o.status === 'new').length;
@@ -11760,7 +11738,6 @@ Hozirgi savat: ${cartInfo}.`;
         <div class="adm-chat-foot"><span>🛡️ Oddiy xaridorlar bu chatni va boshqa birovning buyurtmalarini ko'ra olmaydi.</span><span>Admin: ${E(user ? user.email : '')}</span></div>
       </div>`;
     };
-    const admOrders = () => admLoad('orders', 'orders', ordHTML);
     const admChat = () => admLoad('chat', 'orders', admChatHTML).then(() => { const box = $('#admChatMsgs'); if (box) box.scrollTop = box.scrollHeight; });
     const admUsers = () => admLoad('users', 'users', list => {
       list.sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -11774,7 +11751,7 @@ Hozirgi savat: ${cartInfo}.`;
       }
       try {
         if (FB_CFG) { await fbInit(); await fb.F.updateDoc(fb.F.doc(fb.db, 'orders', id), { status }); }
-        else { const all = store.get('mb_orders', []), o = all.find(x => x.id === id); if (o) { o.status = status; store.set('mb_orders', all); } renderOrdBadge(); if (admView === 'orders') admOrders(); if (admView === 'chat') admChat(); }
+        else { const all = store.get('mb_orders', []), o = all.find(x => x.id === id); if (o) { o.status = status; store.set('mb_orders', all); } renderOrdBadge(); if (admView === 'chat') admChat(); }
         toast('Holat: ' + ST[status]);
       } catch (e) { toast(fbErrMsg(e)); }
     }
@@ -12583,8 +12560,7 @@ Hozirgi savat: ${cartInfo}.`;
       openDetail, leaveDetail, openDrawer, closeAll, openModal, closeModal, toast, money, esc, store, ukey,
       hasFbSession, fb, FB_CFG, isAdmin, pdProd, getPd: () => pd, getPdOpen: () => pdOpen,
       digits, fmtPhone, displayIdentity,
-      renderAuth, openMyOrders, openSellerManager, openPickup, goCat, resetFilters, aiOpen,
-      openAdminChat: () => { if (!isAdmin()) return; admChat(); openModal('admin'); }
+      renderAuth, openMyOrders, openSellerManager, openPickup, goCat, resetFilters, aiOpen
     };
     route();
   </script>
