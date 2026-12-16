@@ -36,7 +36,7 @@
 
   function applyCurrencyToDom(root) {
     const scope = root || document;
-    const selectors = '.price b, .price s, .inst, .pd-price b, .pd-price s, .pd-inst mark, .pdbar .p b, .pdbar .p s, .aprod-price b, .aprod-price s, .aprod-inst, .flash-pr b, .flash-pr s, .sumrow span:last-child, .r2 b, .pr, .my-order .oh b';
+    const selectors = '.price b, .price s, .inst, .pd-price b, .pd-price s, .pd-inst mark, .pdbar .p b, .pdbar .p s, .aprod-price b, .aprod-price s, .aprod-inst, .flash-pr b, .flash-pr s, .sumrow span:last-child, .r2 b, .pr, .my-order .oh b, .co-item-price b, .co-item-price s, .co-sum-row span:last-child, .co-total b, .co-rec-card span';
     if (curCode === 'UZS') {
       scope.querySelectorAll(selectors).forEach(el => {
         if (el.dataset.uzsRaw) { el.textContent = el.dataset.uzsRaw; delete el.dataset.uzsRaw; }
@@ -740,6 +740,19 @@
     useBonusInCart = false;
   }
 
+  function applyPromoCode(code) {
+    const c = resolveCoupon(code);
+    if (!c) return { ok: false, error: "Promo-kod noto'g'ri" };
+    activePromo = c;
+    return { ok: true, coupon: c };
+  }
+  function clearPromoCode() { activePromo = null; }
+  function setBonusToggle(v) { useBonusInCart = !!v; }
+  function getCheckoutProState() {
+    const w = getWallet();
+    return { activePromo, useBonus: useBonusInCart, points: w.points || 0, coupons: w.coupons || [] };
+  }
+
   /* ---------------- Telegram Bot Integration & 1-Click Buy ---------------- */
   const TG_LOCAL_KEY = 'mb_tg_local';
   const getTgCfg = () => store.get(TG_LOCAL_KEY, { token: '', chatId: '' });
@@ -792,7 +805,8 @@
     if (b.identity) lines.push(`🆔 <b>Akkaunt:</b> ${escTgHtml(b.identity)}`);
     if (o.pickup) lines.push(`📍 <b>Topshirish punkti:</b> ${escTgHtml(o.pickup)}`);
     if (o.paymentMethod) {
-      const pm = o.paymentMethod === 'card' ? 'Bank kartasi' : o.paymentMethod === 'phone' ? 'Telefon raqami' : o.paymentMethod;
+      const pmMap = { card: 'Bank kartasi', phone: 'Telefon raqami', cash: "Olinganda to'lanadi", installment: "Muddatli to'lov" };
+      const pm = pmMap[o.paymentMethod] || o.paymentMethod;
       lines.push(`💳 <b>To'lov:</b> ${escTgHtml(pm)}`);
     }
     lines.push('', `📦 <b>Mahsulotlar:</b>`);
@@ -1329,7 +1343,7 @@
       { label: "⚖️ Mahsulotlarni taqqoslash", kbd: 'Compare', run: openCompareModal },
       { label: "🛒 Savatni ochish", kbd: 'Cart', run: MB.openDrawer },
       { label: "🤖 Market AI bilan suhbat", kbd: 'Chat', run: () => MB.aiOpen(true) },
-      ...(MB.isAdmin() ? [{ label: "📲 Telegram Bot Sozlash", kbd: 'Admin', run: openTelegramSetupModal }] : []),
+      ...(MB.isAdmin() ? [{ label: "🔒 Maxfiy buyurtmalar chati", kbd: 'Admin', run: () => MB.openAdminChat && MB.openAdminChat() }] : []),
       { label: "📦 Buyurtmani kuzatish", kbd: 'Order', run: () => openOrderTracker() }
     ];
 
@@ -1676,13 +1690,19 @@
     onRenderGrid: () => { applyCurrencyToDom($('#grid')); },
     cartSummary,
     onRenderCart,
+    onRenderCheckout: () => { applyCurrencyToDom($('#checkoutPage')); },
+    applyPromo: applyPromoCode,
+    clearPromo: clearPromoCode,
+    setBonus: setBonusToggle,
+    getCheckoutProState,
+    formatCur,
     finalizeOrder,
     onOrderPlaced,
     onRenderPd: enhancePdp,
     onQuickBuy: openQuickBuyModal,
     userMenuExtra: () => {
       const w = getWallet();
-      return `<button class="mb" data-u="pro_wallet">🎁 Bonuslar: ${formatCur(w.points)}</button><button class="mb" data-u="pro_wheel">🎡 Omad g'ildiragi</button>${MB.isAdmin() ? '<button class="mb" data-u="pro_tg">🤖 Telegram bot</button>' : ''}`;
+      return `<button class="mb" data-u="pro_wallet">🎁 Bonuslar: ${formatCur(w.points)}</button><button class="mb" data-u="pro_wheel">🎡 Omad g'ildiragi</button>`;
     },
     onAuthChange: () => { renderNotifBadge(); }
   };
@@ -1696,19 +1716,7 @@
     openWheelAndQuests();
   });
 
-  // Admin panelga "Telegram bot" tugmasini qo'shish
-  const admObs = new MutationObserver(() => {
-    const tabs = document.querySelector('#admBody .admtabs');
-    if (tabs && !tabs.querySelector('#admTgBtn')) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = 'admTgBtn';
-      btn.textContent = '🤖 Telegram bot';
-      btn.addEventListener('click', openTelegramSetupModal);
-      tabs.appendChild(btn);
-    }
-  });
-  if ($('#admBody')) admObs.observe($('#admBody'), { childList: true });
+  // Admin panelga "Telegram bot" tugmasini qo'shmaslik (o'rniga o'rnatilgan Maxfiy chat ishlaydi)
 
   // Topbar & Header triggers
   $('#hnotif')?.addEventListener('click', openNotificationsModal);
@@ -1828,7 +1836,7 @@
     let currentPid = null;
 
     const showOne = () => {
-      if (document.documentElement.classList.contains('auth-gate') || MB.getPdOpen()) return;
+      if (document.documentElement.classList.contains('auth-gate') || MB.getPdOpen() || document.body.classList.contains('checkout-on')) return;
       const P = MB.getP();
       if (!P.length) return;
       const p = P[Math.floor(Math.random() * Math.min(12, P.length))];

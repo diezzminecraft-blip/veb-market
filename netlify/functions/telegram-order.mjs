@@ -40,7 +40,8 @@ function buildMessage(payload) {
   if (buyer.identity) lines.push(`🆔 <b>Akkaunt:</b> ${escHtml(str(buyer.identity, 80))}`);
   if (order.pickup) lines.push(`📍 <b>Topshirish punkti:</b> ${escHtml(str(order.pickup, 120))}`);
   if (order.paymentMethod) {
-    const pm = order.paymentMethod === 'card' ? 'Bank kartasi' : order.paymentMethod === 'phone' ? 'Telefon raqami' : order.paymentMethod;
+    const pmMap = { card: 'Bank kartasi', phone: 'Telefon raqami', cash: "Olinganda to'lanadi", installment: "Muddatli to'lov" };
+    const pm = pmMap[order.paymentMethod] || order.paymentMethod;
     lines.push(`💳 <b>To'lov usuli:</b> ${escHtml(pm)}`);
   }
 

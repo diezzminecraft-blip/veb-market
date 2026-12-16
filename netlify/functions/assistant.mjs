@@ -212,6 +212,39 @@ const LEGAL_RULES = [
     reason: "18+ nojo'ya materiallar, qimor qurilmalari hamda zaharli/radioaktiv moddalarni sotish taqiqlanadi.",
     re: /\b(porno|erotika|18\+|qimor|kazino|simob|zahar|uran|porn|casino|mercury|poison|порно|казино|ртуть|яд)\b/i,
   },
+  {
+    category: "Tirik hayvonlar va uy hayvonlari",
+    reason: "Marketpleysda uy hayvonlari (mushuk, kuchuk, qush) va boshqa har qanday tirik jonivorlarni sotish taqiqlanadi.",
+    re: /\b(mushuk\w*|kuchuk\w*|it\s*sot\w*|itlar|ovcharka|alabay|haski|husky|pitbul|pudel|doberman|rotveyler|uy\s+hayvon\w*|hayvon\w*|jonivor\w*|sigir|buzoq|qo'y|qo'chqor|echki|tovuq|xo'roz|o'rdak|g'oz|to'tiqush|totiqush|kanareyka|kabutar|quyon|toshbaqa|xomyak|olmaxon|akvarium\s+baliq\w*|pitom\w*|zootovar|kitten|puppy|cat|dog|parrot|rabbit|hamster|turtle|pet\s+animal|live\s+animal|животн\w*|питом\w*|кошк\w*|кот[её]н\w*|собак\w*|щен\w*|попуга\w*|кролик\w*|хомяк\w*|коров\w*|лошад\w*|баран\w*|овц\w*)\b/i,
+  },
+];
+
+const CATEGORY_MISMATCH_RULES = [
+  { catRe: /smartfon/i, badRe: /\b(krossovka|oyoq\s*kiyim|ko'ylak|shim|kurtka|daftar|ruchka|qalam|choynak|dazmol|muzlatgich|kir\s*yuvish|divan|stul|atir|parfyum|ryukzak|sumka|qo'l\s*soat\w*|tova|qozon|termos|flomaster|mushuk|kuchuk)\b/i },
+  { catRe: /^audio$/i, badRe: /\b(smartfon|iphone|galaxy\s*s|noutbuk|choynak|dazmol|muzlatgich|daftar|ruchka|sumka|ryukzak|qo'l\s*soat\w*|kiyim|oyoq\s*kiyim|tova|qozon)\b/i },
+  { catRe: /^soatlar$/i, badRe: /\b(smartfon|iphone|noutbuk|choynak|dazmol|muzlatgich|daftar|ruchka|quloqchin|kalonka|sumka|ryukzak|tova|qozon)\b/i },
+  { catRe: /maishiy\s*texnika/i, badRe: /\b(smartfon|iphone|daftar|ruchka|qalam|kiyim|oyoq\s*kiyim|qo'l\s*soat\w*|hamyon|ryukzak)\b/i },
+  { catRe: /kanselyariya/i, badRe: /\b(smartfon|iphone|samsung\s*galaxy|noutbuk|choynak|dazmol|muzlatgich|quloqchin|kalonka|soat|kiyim|oyoq\s*kiyim)\b/i },
+  { catRe: /uy-ro'zg'or/i, badRe: /\b(smartfon|iphone|samsung\s*galaxy|noutbuk|quloqchin|kalonka|power\s*bank)\b/i },
+  { catRe: /aksessuarlar/i, badRe: /\b(kir\s*yuvish|muzlatgich|televizor|smartfon|iphone|samsung\s*galaxy|noutbuk|choynak|dazmol)\b/i },
+];
+
+const BRAND_CONFLICT_GROUPS = [
+  ['apple', /\b(apple|iphone|ipad|airpods|macbook)\b/i],
+  ['samsung', /\b(samsung|galaxy)\b/i],
+  ['xiaomi', /\b(xiaomi|redmi|poco|mi\s*band)\b/i],
+  ['honor', /\bhonor\b/i],
+  ['tecno', /\btecno\b/i],
+  ['zte', /\bzte\b/i],
+  ['huawei', /\bhuawei\b/i],
+  ['sony', /\bsony\b/i],
+  ['jbl', /\bjbl\b/i],
+  ['philips', /\bphilips\b/i],
+  ['artel', /\bartel\b/i],
+  ['anker', /\banker\b/i],
+  ['baseus', /\bbaseus\b/i],
+  ['nike', /\bnike\b/i],
+  ['adidas', /\badidas\b/i],
 ];
 
 export function moderateProductLocally(product) {
@@ -221,14 +254,35 @@ export function moderateProductLocally(product) {
   const desc = str(product && product.description, 1000).trim();
   const price = Number(product && product.price) || 0;
   const hay = `${title} ${brand} ${desc}`.replace(/[’ʻ‘`]/g, "'");
+  const titleDesc = `${title} ${desc}`.replace(/[’ʻ‘`]/g, "'");
 
-  if (title.length < 3 || !/[a-zа-яё0-9]/i.test(title)) {
+  if (title.length < 3 || !/[a-zа-яё0-9]/i.test(title) || /(.)\1{4,}/.test(title) || /^(test|salom|asdf|qwerty|12345+|aaa+|xxx+)$/i.test(title)) {
     return {
       allowed: false,
       status: 'rejected',
       category: "Noto'g'ri ma'lumot",
-      reason: "Mahsulot nomi tushunarli va aniq bo'lishi kerak (kamida 3 ta belgi).",
+      reason: "Mahsulot nomi tushunarli, haqiqiy va aniq bo'lishi kerak.",
       checks: ["Nomi aniqligi tekshirildi"],
+      source: 'rules',
+    };
+  }
+  if (desc.length < 10 || /(.)\1{5,}/.test(desc)) {
+    return {
+      allowed: false,
+      status: 'rejected',
+      category: "Tavsif yetarli emas",
+      reason: "Mahsulot tavsifini aniq va to'liq kiriting (kamida 10 ta belgi).",
+      checks: ["Tavsif to'liqligi tekshirildi"],
+      source: 'rules',
+    };
+  }
+  if (!parseImageDataUrl(product && product.imageDataUrl)) {
+    return {
+      allowed: false,
+      status: 'rejected',
+      category: "Rasm majburiy",
+      reason: "Mahsulot rasmini yuklang — rasm nomi va toifasiga mos kelishi shart.",
+      checks: ["Rasm mavjudligi tekshirildi"],
       source: 'rules',
     };
   }
@@ -242,24 +296,61 @@ export function moderateProductLocally(product) {
       source: 'rules',
     };
   }
-  if (/smartfon|telefon|noutbuk/i.test(category) && price < 50000) {
-    return {
-      allowed: false,
-      status: 'rejected',
-      category: "Shubhali narx",
-      reason: "Iste'molchilar huquqlarini himoya qilish qoidasiga ko'ra, ushbu toifadagi mahsulot uchun narx haqiqatga mos va chalg'ituvchi bo'lmasligi kerak.",
-      checks: ["Narx va toifa mosligi tekshirildi"],
-      source: 'rules',
-    };
-  }
   for (const rule of LEGAL_RULES) {
-    if (rule.re.test(hay)) {
+    if (rule.re.test(hay + ' ' + category)) {
       return {
         allowed: false,
         status: 'rejected',
         category: rule.category,
         reason: rule.reason,
-        checks: ["Qonunchilik bo'yicha taqiqlangan tovarlar tekshirildi"],
+        checks: ["Taqiqlangan tovarlar va tirik hayvonlar tekshirildi"],
+        source: 'rules',
+      };
+    }
+  }
+  if (/smartfon|telefon|noutbuk/i.test(category) && price < 150000) {
+    return {
+      allowed: false,
+      status: 'rejected',
+      category: "Shubhali narx",
+      reason: "Ushbu toifadagi mahsulot uchun narx haqiqatga mos va chalg'ituvchi bo'lmasligi kerak (kamida 150 000 so'm).",
+      checks: ["Narx va toifa mosligi tekshirildi"],
+      source: 'rules',
+    };
+  }
+  if (/maishiy\s*texnika/i.test(category) && price < 30000) {
+    return {
+      allowed: false,
+      status: 'rejected',
+      category: "Shubhali narx",
+      reason: "Maishiy texnika narxi haqiqatga mos bo'lishi kerak.",
+      checks: ["Narx va toifa mosligi tekshirildi"],
+      source: 'rules',
+    };
+  }
+  for (const cm of CATEGORY_MISMATCH_RULES) {
+    if (cm.catRe.test(category) && cm.badRe.test(titleDesc)) {
+      return {
+        allowed: false,
+        status: 'rejected',
+        category: "Toifa mos emas",
+        reason: `Kiritilgan mahsulot nomi yoki tavsifi "${category}" toifasiga mos kelmadi. To'g'ri toifani tanlang.`,
+        checks: ["Toifa, nom va tavsif mosligi tekshirildi"],
+        source: 'rules',
+      };
+    }
+  }
+  if (brand && !/^(boshqa|other|yo'q|none)$/i.test(brand)) {
+    const brandNorm = brand.toLowerCase();
+    const titleBrands = BRAND_CONFLICT_GROUPS.filter(([, re]) => re.test(titleDesc)).map(([name]) => name);
+    const fieldBrand = BRAND_CONFLICT_GROUPS.find(([name, re]) => name === brandNorm || re.test(brand));
+    if (titleBrands.length && fieldBrand && !titleBrands.includes(fieldBrand[0])) {
+      return {
+        allowed: false,
+        status: 'rejected',
+        category: "Brend mos emas",
+        reason: `Mahsulot nomidagi brend (${titleBrands[0]}) va "Brend" maydonidagi qiymat (${brand}) bir-biriga zid.`,
+        checks: ["Brend va mahsulot nomi mosligi tekshirildi"],
         source: 'rules',
       };
     }
@@ -267,12 +358,12 @@ export function moderateProductLocally(product) {
   return {
     allowed: true,
     status: 'approved',
-    category: "Qonuniy talablarga mos",
-    reason: "Taqiqlangan tovarlar, qalbaki belgilar va qonunbuzarlik alomatlari aniqlanmadi.",
+    category: "Qonuniy va mos",
+    reason: "Taqiqlangan tovarlar (jumladan uy hayvonlari) aniqlanmadi, maydonlar o'zaro mos.",
     checks: [
-      "Taqiqlangan mahsulotlar ro'yxati bo'yicha tekshirildi",
-      "Iste'molchi huquqlari va narx aniqligi tekshirildi",
-      "Kontrafakt va noqonuniy izohlar aniqlanmadi",
+      "Taqiqlangan tovarlar va tirik hayvonlar tekshirildi",
+      "Toifa, nom, brend, narx va tavsif mosligi tekshirildi",
+      "Rasm yuklanganligi tasdiqlandi",
     ],
     source: 'rules',
   };
@@ -285,19 +376,25 @@ function parseImageDataUrl(dataUrl) {
 }
 
 async function callModerationAI(gKey, aKey, product) {
-  const sys = `Sen O'zbekiston Respublikasi qonunchiligi ("Elektron tijorat to'g'risida", "Iste'molchilarning huquqlarini himoya qilish to'g'risida") va marketpleys xavfsizlik qoidalari bo'yicha AI moderatorsan.
-Sotuvchi joylagan mahsulotni (nomi, toifasi, brendi, narxi, tavsifi va agar berilgan bo'lsa rasmini) tekshir.
-Quyidagilarni RAD ET (allowed: false):
-1. Qurol-yarog', sovuq qurol, o'q-dori, pirotexnika/portlovchi moddalar.
-2. Narkotik, psixotrop va kuchli ta'sir qiluvchi moddalar.
-3. Litsenziyasiz dori vositalari va retseptli preparatlar.
-4. Alkogol, tamaki, nosvoy, elektron sigaret/veyp.
-5. Qalbaki hujjatlar, soxta pul, yashirin kuzatuv/josuslik qurilmalari.
-6. Kontrafakt / soxta nusxa (masalan "kopiya", "poddelka"), pornografiya/18+, qimor, zaharli moddalar, odamni chalg'ituvchi soxta/firibgarlik e'lonlari.
-7. Rasm mahsulotga umuman aloqasiz, noqonuniy yoki haqoratli bo'lsa.
-Oddiy maishiy, elektronika, kiyim, daftar, aksessuar va halol mahsulotlarni RUXSAT BER (allowed: true).
+  const sys = `Sen O'zbekiston Respublikasi qonunchiligi ("Elektron tijorat to'g'risida", "Iste'molchilarning huquqlarini himoya qilish to'g'risida") va marketpleys sifat nazorati bo'yicha qat'iy AI moderatorsan.
+Sotuvchi joylagan e'lonning BARCHA ma'lumotlarini (rasm, nomi, toifasi, brendi, narxi, tavsifi) o'zaro solishtirib tekshir.
+
+Quyidagi holatlarning ISTALGAN BIRI aniqlansa, e'lonni QAT'IYAN RAD ET (allowed: false):
+1. Tirik hayvonlar va uy hayvonlari: mushuk, kuchuk, qush, to'tiqush, baliq, quyon, chorva va boshqa har qanday tirik jonivorlar (rasmda ham, matnda ham bo'lmasin).
+2. Qurol-yarog', sovuq qurol, o'q-dori, pirotexnika/portlovchi moddalar.
+3. Narkotik, psixotrop va kuchli ta'sir qiluvchi moddalar.
+4. Litsenziyasiz dori vositalari va retseptli tibbiy preparatlar.
+5. Alkogol, tamaki, nosvoy, elektron sigaret/veyp.
+6. Qalbaki hujjatlar, soxta pul, yashirin kuzatuv/josuslik qurilmalari, kontrafakt/replika, 18+/pornografiya, qimor, zaharli moddalar.
+7. MA'LUMOTLAR MOS EMASLIGI (juda muhim!):
+   - Rasm yo'q bo'lsa yoki rasm mahsulot nomiga/toifasiga umuman mos kelmasa (masalan, telefonga poyabzal, mushuk, odam yoki boshqa buyum rasmi qo'yilgan bo'lsa);
+   - Nomi, toifasi, brendi va tavsifi bir-biriga zid bo'lsa (masalan, "Smartfonlar" toifasida daftar/kiyim/hayvon bo'lsa, yoki nomda "iPhone", brendda "Samsung" yozilgan bo'lsa);
+   - Narx mahsulotga nisbatan chalg'ituvchi yoki haqiqatdan yiroq bo'lsa;
+   - Nom yoki tavsif ma'nosiz harflar, test yoki reklama spami bo'lsa.
+
+Faqat BARCHA maydonlar (rasm + nom + toifa + brend + narx + tavsif) o'zaro to'liq mos, real va qonuniy bo'lsagina RUXSAT BER (allowed: true).
 Javobni FAQAT bitta JSON obyekt ko'rinishida ber:
-{"allowed":true|false,"category":"qisqa kategoriya","reason":"o'zbek tilida 1-2 gap aniq izoh","checks":["tekshiruv 1","tekshiruv 2"]}`;
+{"allowed":true|false,"category":"qisqa kategoriya","reason":"o'zbek tilida 1-2 gap aniq izoh","checks":["Rasm va nom mosligi tekshirildi","Toifa, brend, narx va tavsif mosligi tekshirildi","Taqiqlangan tovarlar va hayvonlar tekshirildi"]}`;
 
   const info = `Nomi: ${str(product.title, 120)}
 Toifa: ${str(product.category, 40)}

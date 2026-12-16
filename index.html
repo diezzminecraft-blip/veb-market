@@ -8658,8 +8658,16 @@
             <circle cx="12" cy="9.500" r="2.500" />
           </svg><span id="pinTxt">Punkt tanlang</span></button><a href="#" id="pklink">Topshirish punktlari</a></div>
       <div class="r"><a href="#" id="admlink" style="display:none;color:#FFB4A8;font-weight:700">Admin panel</a><a
-          href="#" id="myOrdersLink">Buyurtmalarim</a><button type="button" id="trackOrderLink" class="tb-btn">Buyurtmani kuzatish</button><a href="#" id="sellerLink">Sotuvchi bo'lish</a><button type="button" id="cmdBtn" class="tb-btn tb-cmd" title="Tezkor buyruqlar (Ctrl+K)">⌘K</button><select id="siteCurrency" aria-label="Valyuta"><option value="UZS">UZS</option><option value="USD">USD $</option><option value="RUB">RUB ₽</option></select><button type="button" id="themeToggle" class="tb-btn tb-theme" aria-label="Tungi rejim" title="Tungi / Kunduzgi rejim">🌙</button><select
-          id="siteLang" aria-label="Sayt tili" onchange="setSiteLanguage&&setSiteLanguage(this.value)">
+          href="#" id="myOrdersLink">Buyurtmalarim</a><button type="button" id="trackOrderLink"
+          class="tb-btn">Buyurtmani kuzatish</button><a href="#" id="sellerLink">Sotuvchi bo'lish</a><button
+          type="button" id="cmdBtn" class="tb-btn tb-cmd" title="Tezkor buyruqlar (Ctrl+K)">⌘K</button><select
+          id="siteCurrency" aria-label="Valyuta">
+          <option value="UZS">UZS</option>
+          <option value="USD">USD $</option>
+          <option value="RUB">RUB ₽</option>
+        </select><button type="button" id="themeToggle" class="tb-btn tb-theme" aria-label="Tungi rejim"
+          title="Tungi / Kunduzgi rejim">🌙</button><select id="siteLang" aria-label="Sayt tili"
+          onchange="setSiteLanguage&&setSiteLanguage(this.value)">
           <option value="uz">O'zbekcha</option>
           <option value="ru">Русский</option>
           <option value="en">English</option>
@@ -8688,7 +8696,16 @@
         </svg>Katalog</button>
       <div class="search-wrap">
         <form class="search" id="sform"><input id="q" type="search" placeholder="Mahsulot, brend yoki toifa qidiring"
-            autocomplete="off"><button type="button" class="s-tool" id="voiceSearchBtn" aria-label="Ovozli qidiruv" title="Ovozli qidiruv"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button><button type="button" class="s-tool" id="visualSearchBtn" aria-label="Rasm yoki rang bo'yicha qidiruv" title="Rasm/Rang bo'yicha qidiruv"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button type="submit" aria-label="Qidirish"><svg class="ic" viewBox="0 0 24 24">
+            autocomplete="off"><button type="button" class="s-tool" id="voiceSearchBtn" aria-label="Ovozli qidiruv"
+            title="Ovozli qidiruv"><svg class="ic" viewBox="0 0 24 24">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
+            </svg></button><button type="button" class="s-tool" id="visualSearchBtn"
+            aria-label="Rasm yoki rang bo'yicha qidiruv" title="Rasm/Rang bo'yicha qidiruv"><svg class="ic"
+              viewBox="0 0 24 24">
+              <path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg></button><button type="submit" aria-label="Qidirish"><svg class="ic" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="6.500" />
               <path d="M20 20l-4-4" />
             </svg></button></form>
@@ -8700,7 +8717,8 @@
           <option value="ru">RU</option>
           <option value="en">EN</option>
         </select>
-        <button class="hbtn" id="hnotif" type="button" aria-label="Bildirishnomalar"><svg class="ic" viewBox="0 0 24 24">
+        <button class="hbtn" id="hnotif" type="button" aria-label="Bildirishnomalar"><svg class="ic"
+            viewBox="0 0 24 24">
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
             <path d="M13.73 21a2 2 0 0 1-3.46 0" />
           </svg><span class="lb">Xabarlar</span><i class="cnt" id="notifcnt"></i></button>
@@ -8895,6 +8913,7 @@
   </main>
   <main class="wrap" id="pdp" hidden></main>
   <div class="pdbar" id="pdbar"></div>
+  <main class="wrap" id="checkoutPage" hidden></main>
 
   <footer>
     <div class="wrap">
@@ -8910,18 +8929,20 @@
           <p>Minglab mahsulotlar bir joyda. Qulay narxlar, tez yetkazish va ishonchli xizmat.</p>
         </div>
         <div>
-          <h5>Xaridorlarga</h5><a href="#" data-info="how-order">Buyurtma qanday beriladi</a><a href="#" data-info="delivery">Yetkazib berish</a><a
-            href="#" data-info="returns">Qaytarish shartlari</a>
+          <h5>Xaridorlarga</h5><a href="#" data-info="how-order">Buyurtma qanday beriladi</a><a href="#"
+            data-info="delivery">Yetkazib berish</a><a href="#" data-info="returns">Qaytarish shartlari</a>
         </div>
         <div>
-          <h5>Hamkorlar</h5><a href="#" id="footerSellerLink">Sotuvchi bo'lish</a><a href="#" data-info="open-pickup">Topshirish punkti
+          <h5>Hamkorlar</h5><a href="#" id="footerSellerLink">Sotuvchi bo'lish</a><a href="#"
+            data-info="open-pickup">Topshirish punkti
             ochish</a><a href="#" data-info="ads">Reklama</a>
         </div>
         <div>
           <h5>Aloqa va obuna</h5><a href="tel:+998777258770">+998 77 725 8770</a><a
             href="mailto:diezzminecraft@gmail.com">diezzminecraft@gmail.com</a><a
             href="https://t.me/time_bch">@time_bch</a>
-          <form class="nl-form" id="nlForm"><input id="nlEmail" type="email" placeholder="Chegirmalar uchun email..." required><button type="submit">Obuna</button></form>
+          <form class="nl-form" id="nlForm"><input id="nlEmail" type="email" placeholder="Chegirmalar uchun email..."
+              required><button type="submit">Obuna</button></form>
         </div>
       </div>
       <div class="copy"><span>© 2026 Mini Market. Barcha huquqlar himoyalangan.</span><span>Narxlar demo maqsadida
@@ -9125,7 +9146,10 @@
   </section>
   <div class="toast" id="toast"></div>
   <div id="compareBar" class="cmp-bar" hidden></div>
-  <button type="button" id="backToTop" class="btt" aria-label="Yuqoriga qaytish" title="Yuqoriga"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  <button type="button" id="backToTop" class="btt" aria-label="Yuqoriga qaytish" title="Yuqoriga"><svg class="ic"
+      viewBox="0 0 24 24">
+      <path d="M12 19V5M5 12l7-7 7 7" />
+    </svg></button>
 
   <script src="regions.js"></script>
   <script src="firebase-config.js"></script>
@@ -9354,6 +9378,18 @@
 
     /* ============ STATE ============ */
     let pdOpen = false;   // mahsulot sahifasi ochiqmi
+    let checkoutOpen = false;   // to'liq savat / buyurtma sahifasi ochiqmi
+    const CO = {
+      mode: 'pickup',
+      courierAddr: localStorage.getItem('mb_courier_addr') || '',
+      dateIdx: 0,
+      timeSlot: '13:00–18:00',
+      pay: 'card',
+      editRecip: false,
+      recipName: '',
+      recipPhone: '',
+      comment: ''
+    };
     const S = { cat: 'Barchasi', q: '', min: '', max: '', brands: new Set(), rate: false, inst: false, sale: false, fav: false, sort: 'rec' };
     let user = store.get('mb_session', null);   // oxirgi kirgan foydalanuvchi har doim eslab qolinadi
     const ukey = k => k + ':' + (user ? user.email.toLowerCase() : 'guest');
@@ -9463,15 +9499,16 @@
     <div class="sumrow t"><span>Jami</span><span>${money(finalTotal)} so'm</span></div>
     <button class="go" id="checkout"${rows.length ? '' : ' disabled'}>Buyurtma berish</button>`;
       if (window.MBHooks && window.MBHooks.onRenderCart) window.MBHooks.onRenderCart();
+      if (checkoutOpen) renderCheckout();
     }
-    function renderAll() { if (S.cat !== 'Barchasi' && !allCats().some(c => c.name === S.cat)) S.cat = 'Barchasi'; renderGrid(); renderCounts(); renderCart(); renderChips(); if (pdOpen) renderPd(); }
+    function renderAll() { if (S.cat !== 'Barchasi' && !allCats().some(c => c.name === S.cat)) S.cat = 'Barchasi'; renderGrid(); renderCounts(); renderCart(); renderChips(); if (pdOpen) renderPd(); if (checkoutOpen) renderCheckout(); }
 
     /* ============ ACTIONS ============ */
-    function setCart(id, q) { if (q <= 0) delete cart[id]; else cart[id] = q; store.set(ukey('mb_cart'), cart); renderGrid(); renderCounts(); renderCart(); if (pdOpen) refreshPd(); }
+    function setCart(id, q) { if (q <= 0) delete cart[id]; else cart[id] = q; store.set(ukey('mb_cart'), cart); renderGrid(); renderCounts(); renderCart(); if (pdOpen) refreshPd(); if (checkoutOpen) renderCheckout(); }
     function toast(msg) { const t = $('#toast'); t.innerHTML = I.check.replace('<svg', '<svg width="18" height="18" stroke-width="2.600"') + msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2000); }
-    function openDrawer() { renderCart(); $('#drawer').classList.add('open'); $('#ov').classList.add('on'); }
+    function openDrawer() { if (location.hash === '#/checkout') showCheckout(); else location.hash = '#/checkout'; }
     function closeAll() { $('#drawer').classList.remove('open'); $('#filters').classList.remove('open'); $('#ov').classList.remove('on'); $('#mega').classList.remove('open'); $('#catbtn').classList.remove('on'); }
-    function goCat(c) { leaveDetail(); S.cat = c; S.fav = false; renderGrid(); renderChips(); renderCounts(); closeAll(); document.querySelector('.layout').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    function goCat(c) { leaveDetail(); leaveCheckout(); S.cat = c; S.fav = false; renderGrid(); renderChips(); renderCounts(); closeAll(); document.querySelector('.layout').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     function resetFilters() {
       Object.assign(S, { cat: 'Barchasi', q: '', min: '', max: '', rate: false, inst: false, sale: false, fav: false }); S.brands.clear();
       $('#q').value = ''; $('#pmin').value = ''; $('#pmax').value = '';['frate', 'finst', 'fsale'].forEach(i => $('#' + i).checked = false);
@@ -9504,8 +9541,8 @@
       if (e.target.closest('[data-ai]')) aiOpen(true);
       const i = e.target.closest('[data-inst]'); if (i) { e.preventDefault(); resetFilters(); S.inst = true; $('#finst').checked = true; renderGrid(); document.querySelector('.layout').scrollIntoView({ behavior: 'smooth' }); }
     });
-    $('#sform').addEventListener('submit', e => { e.preventDefault(); leaveDetail(); S.q = $('#q').value.trim(); renderGrid(); document.querySelector('.layout').scrollIntoView({ behavior: 'smooth' }); });
-    $('#q').addEventListener('input', e => { S.q = e.target.value.trim(); if (S.q) leaveDetail(); renderGrid(); });
+    $('#sform').addEventListener('submit', e => { e.preventDefault(); leaveDetail(); leaveCheckout(); S.q = $('#q').value.trim(); renderGrid(); document.querySelector('.layout').scrollIntoView({ behavior: 'smooth' }); });
+    $('#q').addEventListener('input', e => { S.q = e.target.value.trim(); if (S.q) { leaveDetail(); leaveCheckout(); } renderGrid(); });
     $('#sort').addEventListener('change', e => { S.sort = e.target.value; renderGrid(); });
     const num = v => v.replace(/\D/g, '');
     $('#pmin').addEventListener('input', e => { S.min = num(e.target.value); renderGrid(); });
@@ -9526,7 +9563,7 @@
     $('#hcart').addEventListener('click', openDrawer);
     $('#dclose').addEventListener('click', closeAll);
     $('#ov').addEventListener('click', closeAll);
-    $('#hfav').addEventListener('click', () => { leaveDetail(); S.fav = !S.fav; if (S.fav) S.cat = 'Barchasi'; renderAll(); });
+    $('#hfav').addEventListener('click', () => { leaveDetail(); leaveCheckout(); S.fav = !S.fav; if (S.fav) S.cat = 'Barchasi'; renderAll(); });
     $('#catbtn').addEventListener('click', () => { const m = $('#mega'); const o = !m.classList.contains('open'); m.classList.toggle('open', o); $('#catbtn').classList.toggle('on', o); });
     $('#dfoot').addEventListener('click', e => {
       if (e.target.closest('#pkOpen')) { openPickup(); return; }
@@ -9544,7 +9581,7 @@
       placeOrder(method.value).finally(() => { submit.disabled = false; });
     });
     $('#bnav').addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; if (n === 'home' || n === 'fav') leaveDetail();
+      const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; if (n === 'home' || n === 'fav') { leaveDetail(); leaveCheckout(); }
       $('#bnav').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
       if (n === 'cart') openDrawer();
       if (n === 'fav') { S.fav = true; S.cat = 'Barchasi'; renderAll(); document.querySelector('.layout').scrollIntoView({ behavior: 'smooth' }); }
@@ -10206,7 +10243,7 @@ Hozirgi savat: ${cartInfo}.`;
     ${window.MBHooks && window.MBHooks.userMenuExtra ? window.MBHooks.userMenuExtra() : ''}
     <button class="mb" data-u="orders">Buyurtmalarim</button>
     <button class="mb" data-u="seller">Mahsulotlarim / e'lon berish</button>
-    ${a ? `<button class="mb" data-u="admin">${I.box}Admin panel${ordBadge(ordCount())}</button>` : ''}
+    ${a ? `<button class="mb" data-u="admin">${I.box}Admin panel${ordBadge(ordCount())}</button><button class="mb" data-u="admin_chat">🔒 Maxfiy chat${ordBadge(ordCount())}</button>` : ''}
     <button class="mb" data-u="edit">${I.edit}Ma'lumotlarni tahrirlash</button>
     <button class="mb" data-u="out" style="color:var(--red)">${I.out}Chiqish</button>`;
       m.classList.add('on');
@@ -10522,7 +10559,7 @@ Hozirgi savat: ${cartInfo}.`;
         renderAuth('verify'); openModal('auth');
       } else if (!user.first || !user.last || needsSec) { authRequired = true; renderAuth('profile'); openModal('auth'); } else afterAuth(silent ? '' : 'Xush kelibsiz, ' + user.name.split(' ')[0]);
     }
-    function afterAuth(msg) { authRequired = false; closeModal('auth'); renderAcct(); renderAll(); if (window.MBHooks && window.MBHooks.onAuthChange) window.MBHooks.onAuthChange(); if (msg) toast(msg); }
+    function afterAuth(msg) { authRequired = false; closeModal('auth'); renderAcct(); renderAll(); if (checkoutOpen) renderCheckout(); if (window.MBHooks && window.MBHooks.onAuthChange) window.MBHooks.onAuthChange(); if (msg) toast(msg); }
     const PHONE_TAKEN = "Bu telefon raqam boshqa akkauntga ulangan. Boshqa raqam kiriting.";
     async function saveProfile() {
       const first = $('#pFirst').value.trim(), last = $('#pLast').value.trim(), ph = digits($('#pPhone').value), name = first + ' ' + last;
@@ -10715,7 +10752,38 @@ Hozirgi savat: ${cartInfo}.`;
         category: "Taqiqlangan kontent, qimor va zaharli moddalar",
         reason: "18+ nojo'ya materiallar, qimor qurilmalari hamda zaharli/radioaktiv moddalarni sotish taqiqlanadi.",
         re: /\b(porno|erotika|18\+|qimor|kazino|simob|zahar|uran|porn|casino|mercury|poison|порно|казино|ртуть|яд)\b/i
+      },
+      {
+        category: "Tirik hayvonlar va uy hayvonlari",
+        reason: "Marketpleysda uy hayvonlari (mushuk, kuchuk, qush) va boshqa har qanday tirik jonivorlarni sotish taqiqlanadi.",
+        re: /\b(mushuk\w*|kuchuk\w*|it\s*sot\w*|itlar|ovcharka|alabay|haski|husky|pitbul|pudel|doberman|rotveyler|uy\s+hayvon\w*|hayvon\w*|jonivor\w*|sigir|buzoq|qo'y|qo'chqor|echki|tovuq|xo'roz|o'rdak|g'oz|to'tiqush|totiqush|kanareyka|kabutar|quyon|toshbaqa|xomyak|olmaxon|akvarium\s+baliq\w*|pitom\w*|zootovar|kitten|puppy|cat|dog|parrot|rabbit|hamster|turtle|pet\s+animal|live\s+animal|животн\w*|питом\w*|кошк\w*|кот[её]н\w*|собак\w*|щен\w*|попуга\w*|кролик\w*|хомяк\w*|коров\w*|лошад\w*|баран\w*|овц\w*)\b/i
       }
+    ];
+    const CATEGORY_MISMATCH_RULES = [
+      { catRe: /smartfon/i, badRe: /\b(krossovka|oyoq\s*kiyim|ko'ylak|shim|kurtka|daftar|ruchka|qalam|choynak|dazmol|muzlatgich|kir\s*yuvish|divan|stul|atir|parfyum|ryukzak|sumka|qo'l\s*soat\w*|tova|qozon|termos|flomaster|mushuk|kuchuk)\b/i },
+      { catRe: /^audio$/i, badRe: /\b(smartfon|iphone|galaxy\s*s|noutbuk|choynak|dazmol|muzlatgich|daftar|ruchka|sumka|ryukzak|qo'l\s*soat\w*|kiyim|oyoq\s*kiyim|tova|qozon)\b/i },
+      { catRe: /^soatlar$/i, badRe: /\b(smartfon|iphone|noutbuk|choynak|dazmol|muzlatgich|daftar|ruchka|quloqchin|kalonka|sumka|ryukzak|tova|qozon)\b/i },
+      { catRe: /maishiy\s*texnika/i, badRe: /\b(smartfon|iphone|daftar|ruchka|qalam|kiyim|oyoq\s*kiyim|qo'l\s*soat\w*|hamyon|ryukzak)\b/i },
+      { catRe: /kanselyariya/i, badRe: /\b(smartfon|iphone|samsung\s*galaxy|noutbuk|choynak|dazmol|muzlatgich|quloqchin|kalonka|soat|kiyim|oyoq\s*kiyim)\b/i },
+      { catRe: /uy-ro'zg'or/i, badRe: /\b(smartfon|iphone|samsung\s*galaxy|noutbuk|quloqchin|kalonka|power\s*bank)\b/i },
+      { catRe: /aksessuarlar/i, badRe: /\b(kir\s*yuvish|muzlatgich|televizor|smartfon|iphone|samsung\s*galaxy|noutbuk|choynak|dazmol)\b/i }
+    ];
+    const BRAND_CONFLICT_GROUPS = [
+      ['apple', /\b(apple|iphone|ipad|airpods|macbook)\b/i],
+      ['samsung', /\b(samsung|galaxy)\b/i],
+      ['xiaomi', /\b(xiaomi|redmi|poco|mi\s*band)\b/i],
+      ['honor', /\bhonor\b/i],
+      ['tecno', /\btecno\b/i],
+      ['zte', /\bzte\b/i],
+      ['huawei', /\bhuawei\b/i],
+      ['sony', /\bsony\b/i],
+      ['jbl', /\bjbl\b/i],
+      ['philips', /\bphilips\b/i],
+      ['artel', /\bartel\b/i],
+      ['anker', /\banker\b/i],
+      ['baseus', /\bbaseus\b/i],
+      ['nike', /\bnike\b/i],
+      ['adidas', /\badidas\b/i]
     ];
     function moderateProductLocal(product) {
       const title = String(product.title || '').trim();
@@ -10724,21 +10792,44 @@ Hozirgi savat: ${cartInfo}.`;
       const desc = String(product.description || '').trim();
       const price = Number(product.price) || 0;
       const hay = `${title} ${brand} ${desc}`.replace(/[’ʻ‘`]/g, "'");
-      if (title.length < 3 || !/[a-zа-яё0-9]/i.test(title)) {
-        return { allowed: false, status: 'rejected', category: "Noto'g'ri ma'lumot", reason: "Mahsulot nomi tushunarli va aniq bo'lishi kerak (kamida 3 ta belgi).", checks: ["Nomi aniqligi tekshirildi"], source: 'rules' };
+      const titleDesc = `${title} ${desc}`.replace(/[’ʻ‘`]/g, "'");
+      if (title.length < 3 || !/[a-zа-яё0-9]/i.test(title) || /(.)\1{4,}/.test(title) || /^(test|salom|asdf|qwerty|12345+|aaa+|xxx+)$/i.test(title)) {
+        return { allowed: false, status: 'rejected', category: "Noto'g'ri ma'lumot", reason: "Mahsulot nomi tushunarli, haqiqiy va aniq bo'lishi kerak.", checks: ["Nomi aniqligi tekshirildi"], source: 'rules' };
       }
-      if (/smartfon|telefon|noutbuk/i.test(category) && price < 50000) {
-        return { allowed: false, status: 'rejected', category: "Shubhali narx", reason: "Iste'molchilar huquqlarini himoya qilish qoidasiga ko'ra, ushbu toifa uchun narx chalg'ituvchi bo'lmasligi kerak.", checks: ["Narx va toifa mosligi tekshirildi"], source: 'rules' };
+      if (desc.length < 10 || /(.)\1{5,}/.test(desc)) {
+        return { allowed: false, status: 'rejected', category: "Tavsif yetarli emas", reason: "Mahsulot tavsifini aniq va to'liq kiriting (kamida 10 ta belgi) — AI ma'lumotlar mosligini tekshiradi.", checks: ["Tavsif to'liqligi tekshirildi"], source: 'rules' };
+      }
+      if (!product.imageDataUrl) {
+        return { allowed: false, status: 'rejected', category: "Rasm majburiy", reason: "Mahsulot rasmini yuklang — rasm nomi va toifasiga mos kelishi shart.", checks: ["Rasm mavjudligi tekshirildi"], source: 'rules' };
       }
       for (const rule of SELLER_LEGAL_RULES) {
-        if (rule.re.test(hay)) {
-          return { allowed: false, status: 'rejected', category: rule.category, reason: rule.reason, checks: ["Qonunchilik bo'yicha taqiqlangan tovarlar tekshirildi"], source: 'rules' };
+        if (rule.re.test(hay + ' ' + category)) {
+          return { allowed: false, status: 'rejected', category: rule.category, reason: rule.reason, checks: ["Taqiqlangan tovarlar va tirik hayvonlar tekshirildi"], source: 'rules' };
+        }
+      }
+      if (/smartfon|telefon|noutbuk/i.test(category) && price < 150000) {
+        return { allowed: false, status: 'rejected', category: "Shubhali narx", reason: "Ushbu toifa uchun narx haqiqatga mos va chalg'ituvchi bo'lmasligi kerak (kamida 150 000 so'm).", checks: ["Narx va toifa mosligi tekshirildi"], source: 'rules' };
+      }
+      if (/maishiy\s*texnika/i.test(category) && price < 30000) {
+        return { allowed: false, status: 'rejected', category: "Shubhali narx", reason: "Maishiy texnika narxi haqiqatga mos bo'lishi kerak.", checks: ["Narx va toifa mosligi tekshirildi"], source: 'rules' };
+      }
+      for (const cm of CATEGORY_MISMATCH_RULES) {
+        if (cm.catRe.test(category) && cm.badRe.test(titleDesc)) {
+          return { allowed: false, status: 'rejected', category: "Toifa mos emas", reason: `Kiritilgan mahsulot nomi yoki tavsifi "${category}" toifasiga mos kelmadi. To'g'ri toifani tanlang.`, checks: ["Toifa, nom va tavsif mosligi tekshirildi"], source: 'rules' };
+        }
+      }
+      if (brand && !/^(boshqa|other|yo'q|none)$/i.test(brand)) {
+        const brandNorm = brand.toLowerCase();
+        const titleBrands = BRAND_CONFLICT_GROUPS.filter(([, re]) => re.test(titleDesc)).map(([name]) => name);
+        const fieldBrand = BRAND_CONFLICT_GROUPS.find(([name, re]) => name === brandNorm || re.test(brand));
+        if (titleBrands.length && fieldBrand && !titleBrands.includes(fieldBrand[0])) {
+          return { allowed: false, status: 'rejected', category: "Brend mos emas", reason: `Mahsulot nomidagi brend (${titleBrands[0]}) va "Brend" maydonidagi qiymat (${brand}) bir-biriga zid.`, checks: ["Brend va mahsulot nomi mosligi tekshirildi"], source: 'rules' };
         }
       }
       return {
-        allowed: true, status: 'approved', category: "Qonuniy talablarga mos",
-        reason: "Taqiqlangan tovarlar, kontrafakt belgilar va qonunbuzarlik alomatlari aniqlanmadi.",
-        checks: ["Taqiqlangan mahsulotlar ro'yxati tekshirildi", "Iste'molchi huquqlari va narx aniqligi tekshirildi", "Kontrafakt va noqonuniy izohlar aniqlanmadi"],
+        allowed: true, status: 'approved', category: "Qonuniy va mos",
+        reason: "Taqiqlangan tovarlar (jumladan uy hayvonlari) aniqlanmadi, maydonlar o'zaro mos.",
+        checks: ["Taqiqlangan tovarlar va tirik hayvonlar tekshirildi", "Toifa, nom, brend, narx va tavsif mosligi tekshirildi", "Rasm yuklanganligi tasdiqlandi"],
         source: 'rules'
       };
     }
@@ -10803,18 +10894,18 @@ Hozirgi savat: ${cartInfo}.`;
       sellerView = 'form'; sellerImg = null; lastSellerMod = null;
       const cats = allCats().map(c => c.name);
       $('#sellerBody').innerHTML = `<h3 style="text-align:left;font-size:22px;margin-bottom:16px;padding-right:46px">Yangi mahsulot</h3>
-    <div class="ai-mod-banner"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Mahsulot joylangandan so‘ng AI uni O‘zbekiston qonunchiligi bo‘yicha tekshiradi.</span></div>
+    <div class="ai-mod-banner"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>AI mahsulot rasmi, nomi, toifasi, brendi, narxi va tavsifi bir-biriga mosligini hamda qonuniy talablarni tekshiradi. Tirik hayvonlar va taqiqlangan tovarlar qabul qilinmaydi.</span></div>
     <div class="seller-form">
       <div class="imgup"><div class="pv" id="sellerPv">${I.upload}</div>
-        <div><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">Rasm tanlash<input type="file" id="sellerFile" accept="image/*"></label>
-        <div style="font-size:12px;color:var(--mut);margin-top:6px">JPG yoki PNG. Avtomatik kichraytiriladi.</div></div></div>
+        <div><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">Rasm tanlash *<input type="file" id="sellerFile" accept="image/*"></label>
+        <div style="font-size:12px;color:var(--mut);margin-top:6px">Majburiy. JPG yoki PNG. Rasm mahsulotga mos bo'lishi shart.</div></div></div>
       <div class="fgrid">
         <label class="fld full"><span>Nomi *</span><input id="sellerTitle" maxlength="120" placeholder="Mahsulot nomi"></label>
         <label class="fld"><span>Toifa *</span><select id="sellerCategory">${cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></label>
         <label class="fld"><span>Brend</span><input id="sellerBrand" maxlength="40" placeholder="Ixtiyoriy"></label>
         <label class="fld"><span>Narx, so'm *</span><input id="sellerPrice" inputmode="numeric" placeholder="199000"></label>
         <label class="fld"><span>Chegirma, %</span><input id="sellerDiscount" inputmode="numeric" value="0"></label>
-        <label class="fld full"><span>Izoh / tavsif</span><textarea id="sellerDescription" maxlength="1000" placeholder="Mahsulot holati yoki qo'shimcha ma'lumot"></textarea></label>
+        <label class="fld full"><span>Izoh / tavsif *</span><textarea id="sellerDescription" maxlength="1000" placeholder="Mahsulot holati, xususiyatlari va to'liq ma'lumoti (kamida 10 belgi)"></textarea></label>
       </div>
     </div>
     <div id="sellerModStatus"></div>
@@ -10833,6 +10924,8 @@ Hozirgi savat: ${cartInfo}.`;
       if (!title) { error.textContent = 'Mahsulot nomini kiriting'; error.classList.add('on'); return; }
       if (!category) { error.textContent = 'Toifani tanlang'; error.classList.add('on'); return; }
       if (price <= 0) { error.textContent = 'Narxni kiriting'; error.classList.add('on'); return; }
+      if (!sellerImg) { error.textContent = 'Mahsulot rasmini tanlang'; error.classList.add('on'); return; }
+      if (description.length < 10) { error.textContent = "Tavsifni kamida 10 ta belgi bilan aniq kiriting"; error.classList.add('on'); return; }
       button.disabled = true;
       if (modBox) modBox.innerHTML = renderModCard({ status: 'checking' });
       try {
@@ -10901,6 +10994,7 @@ Hozirgi savat: ${cartInfo}.`;
       const b = e.target.closest('[data-u]'); if (!b) return; const a = b.dataset.u;
       $('#umenu').classList.remove('on');
       if (a === 'admin') openAdmin();
+      if (a === 'admin_chat') { if (!isAdmin()) return; admChat(); openModal('admin'); }
       if (a === 'orders') openMyOrders();
       if (a === 'seller') openSellerManager();
       if (a === 'edit') { renderAuth('profile'); openModal('auth'); }
@@ -11174,7 +11268,9 @@ Hozirgi savat: ${cartInfo}.`;
     });
     $('#admBody').addEventListener('click', e => {
       if (!isAdmin()) return;
-      const tb = e.target.closest('[data-tab]'); if (tb) { const k = tb.dataset.tab; return k === 'orders' ? admOrders() : k === 'users' ? admUsers() : admList(); }
+      const tb = e.target.closest('[data-tab]'); if (tb) { const k = tb.dataset.tab; return k === 'orders' ? admOrders() : k === 'chat' ? admChat() : k === 'users' ? admUsers() : admList(); }
+      const cf = e.target.closest('[data-chat-f]'); if (cf) { admChatFilter = cf.dataset.chatF; admChat(); return; }
+      const cs = e.target.closest('[data-chat-st]'); if (cs) { const card = cs.closest('[data-oid]'); if (card) setOrderStatus(card.dataset.oid, cs.dataset.chatSt); return; }
       const row = e.target.closest('.admrow'); const act = e.target.closest('[data-a]');
       if (act && row) { const id = +row.dataset.id; if (act.dataset.a === 'edit') admForm(id); if (act.dataset.a === 'del') armed(act, () => deleteProduct(id)); return; }
       if (e.target.closest('#admSeed')) return admSeed();
@@ -11431,29 +11527,84 @@ Hozirgi savat: ${cartInfo}.`;
     }
 
     /* --- buyurtma berish --- */
-    async function placeOrder(paymentMethod) {
+    async function placeOrder(paymentMethod, opts = null) {
+      const coErr = $('#coErr');
+      if (coErr) coErr.classList.remove('on');
+      const showPayErr = msg => {
+        if (opts && coErr) { coErr.textContent = msg; coErr.classList.add('on'); }
+        else { const err = $('#paymentErr'); if (err) { err.textContent = window.translateSiteText ? window.translateSiteText(msg) : msg; err.classList.add('on'); } else toast(msg); }
+      };
       if (!user) { toast('Buyurtma berish uchun avval kiring'); renderAuth('login'); openModal('auth'); return; }
-      if (!user.phone || !user.last) { renderAuth('profile'); openModal('auth'); return; }
-      if (!['phone', 'card'].includes(paymentMethod)) { const err = $('#paymentErr'); err.textContent = window.translateSiteText ? window.translateSiteText('To\'lov usulini tanlang') : 'To\'lov usulini tanlang'; err.classList.add('on'); return; }
+      const allowedPay = ['phone', 'card', 'cash', 'installment'];
+      if (!allowedPay.includes(paymentMethod)) return showPayErr("To'lov usulini tanlang");
       const rows = Object.entries(cart).map(([id, q]) => ({ x: P.find(p => p.id == id), q })).filter(r => r.x);
       if (!rows.length) return;
-      const sum = rows.reduce((a, r) => a + r.q * r.x.p, 0), ship = sum < 300000 ? 25000 : 0, pi = pkInfo();
+      const sum = rows.reduce((a, r) => a + r.q * r.x.p, 0);
+      if (paymentMethod === 'installment' && sum < 150000) return showPayErr("Muddatli to'lov 150 000 so'mdan boshlanadi");
+
+      const deliveryMode = (opts && opts.mode) || 'pickup';
+      const pi = pkInfo();
+      let pickupLabel = '';
+      let ship = 0;
+      if (deliveryMode === 'courier') {
+        const addr = String((opts && opts.courierAddr) || '').trim();
+        if (addr.length < 5) {
+          CO.editRecip = false;
+          showPayErr("Kuryer yetkazib berishi uchun manzilni to'liq kiriting");
+          $('#coCourierAddr')?.focus();
+          return;
+        }
+        ship = sum >= 500000 ? 0 : 30000;
+        pickupLabel = 'Kuryer: ' + addr + (opts && opts.dateLabel ? ` (${opts.dateLabel}, ${opts.timeSlot || ''})` : '');
+      } else {
+        if (!pi) { toast('Avval topshirish punktini tanlang'); openPickup(); return; }
+        ship = sum >= 300000 ? 0 : 25000;
+        pickupLabel = pkName(pi.d) + ', ' + pi.r.name + (opts && opts.dateLabel ? ` (${opts.dateLabel})` : '');
+      }
+
+      const buyerName = String((opts && opts.recipName) || user.name || '').trim();
+      const buyerPhone = digits((opts && opts.recipPhone) || user.phone || '');
+      if (buyerName.length < 2) {
+        if (opts) { CO.editRecip = true; renderCheckout(); showPayErr("Oluvchi ismini kiriting"); $('#coRecipName')?.focus(); return; }
+        renderAuth('profile'); openModal('auth'); return;
+      }
+      if (buyerPhone.length !== 9) {
+        if (opts) { CO.editRecip = true; renderCheckout(); showPayErr("Oluvchi telefon raqamini kiriting (9 ta raqam)"); $('#coRecipPhone')?.focus(); return; }
+        renderAuth('profile'); openModal('auth'); return;
+      }
+
       const o = {
-        id: 'o' + Date.now().toString(36), uid: '', email: user.email, name: user.name, phone: user.phone, status: 'new', created: Date.now(), paymentMethod,
-        items: rows.map(r => ({ id: r.x.id, t: r.x.t, q: r.q, p: r.x.p })), sum, ship, total: sum + ship, pickup: pi ? pkName(pi.d) + ', ' + pi.r.name : ''
+        id: 'o' + Date.now().toString(36), uid: '', email: user.email, name: buyerName, phone: buyerPhone, status: 'new', created: Date.now(), paymentMethod,
+        deliveryMode,
+        comment: String((opts && opts.comment) || '').trim(),
+        items: rows.map(r => ({ id: r.x.id, t: r.x.t, q: r.q, p: r.x.p })), sum, ship, total: sum + ship, pickup: pickupLabel
       };
       if (window.MBHooks && window.MBHooks.finalizeOrder) window.MBHooks.finalizeOrder(o);
       try {
         if (hasFbSession()) { await fbInit(); const u = fb.auth.currentUser; if (!u) throw new Error('Kirmagansiz'); o.uid = u.uid; await fb.F.setDoc(fb.F.doc(fb.db, 'orders', o.id), o); }
         else { const all = store.get('mb_orders', []); all.unshift(o); store.set('mb_orders', all); }
       } catch (e) { toast(fbErrMsg(e)); return; }
-      cart = {}; store.set(ukey('mb_cart'), cart); renderAll(); closeModal('payment'); closeAll(); toast("Buyurtma qabul qilindi! Tez orada bog'lanamiz");
+      cart = {}; store.set(ukey('mb_cart'), cart); CO.comment = ''; renderAll(); closeModal('payment'); closeAll(); leaveCheckout(); toast("Buyurtma qabul qilindi! Tez orada bog'lanamiz");
       if (window.MBHooks && window.MBHooks.onOrderPlaced) window.MBHooks.onOrderPlaced(o);
     }
 
     /* --- admin: buyurtmalar va foydalanuvchilar --- */
     const ST = { new: 'Yangi', ok: 'Tasdiqlandi', ship: "Yo'lda", done: 'Yetkazildi', cancel: 'Bekor qilindi' };
-    const ADMIN_ORDER_NEXT = { new: ['ok', 'ship', 'cancel'], ok: ['ship', 'cancel'], ship: ['cancel'] };
+    const ADMIN_ORDER_NEXT = { new: ['ok', 'ship', 'done', 'cancel'], ok: ['ship', 'done', 'cancel'], ship: ['done', 'cancel'] };
+    const PAY_LABEL = { card: 'Bank kartasi orqali', phone: 'Telefon raqami orqali', cash: "Olinganda to'lanadi", installment: "Muddatli to'lov" };
+    let admChatFilter = 'all';
+    function playAdmPing() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx(), osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(740, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.11);
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.29);
+      } catch (e) { }
+    }
     /* --- yangi buyurtmalar: belgi (hisoblagich) va jonli yangilanish --- */
     let ordNew = 0, ordUnsub = null, ordFirst = true;
     const E = v => esc(String(v == null ? '' : v));
@@ -11468,6 +11619,8 @@ Hozirgi savat: ${cartInfo}.`;
       $('#admlink').innerHTML = 'Admin panel' + ordBadge(n);
       const t = document.querySelector('#admBody [data-tab="orders"]');
       if (t) t.innerHTML = 'Buyurtmalar' + ordBadge(n);
+      const tc = document.querySelector('#admBody [data-tab="chat"]');
+      if (tc) tc.innerHTML = '🔒 Maxfiy chat' + ordBadge(n);
     }
     function ordWatch() {
       if (!FB_CFG) return;
@@ -11476,14 +11629,25 @@ Hozirgi savat: ${cartInfo}.`;
       ordUnsub = fb.F.onSnapshot(fb.F.collection(fb.db, 'orders'), snap => {
         const list = snap.docs.map(d => d.data());
         ordNew = list.filter(o => o.status === 'new').length;
-        if (!ordFirst) snap.docChanges().forEach(c => { if (c.type === 'added' && c.doc.data().status === 'new') toast('Yangi buyurtma: ' + E(c.doc.data().email)); });
+        if (!ordFirst) snap.docChanges().forEach(c => {
+          if (c.type === 'added' && c.doc.data().status === 'new') {
+            playAdmPing();
+            toast('🔒 Maxfiy chatga yangi buyurtma keldi: ' + E(c.doc.data().name || c.doc.data().email));
+          }
+        });
         ordFirst = false;
         renderOrdBadge();
-        if (admView === 'orders' && $('#admin').classList.contains('on')) $('#admBody').innerHTML = admTabs('orders') + ordHTML(list);
+        if ($('#admin').classList.contains('on')) {
+          if (admView === 'orders') $('#admBody').innerHTML = admTabs('orders') + ordHTML(list);
+          else if (admView === 'chat') {
+            $('#admBody').innerHTML = admTabs('chat') + admChatHTML(list);
+            const box = $('#admChatMsgs'); if (box) box.scrollTop = box.scrollHeight;
+          }
+        }
       }, () => { ordUnsub = null; });
     }
 
-    const admTabs = a => `<div class="admtabs">${[['list', 'Mahsulotlar'], ['orders', 'Buyurtmalar'], ['users', 'Foydalanuvchilar']].map(([k, l]) => `<button type="button" class="${k === a ? 'on' : ''}" data-tab="${k}">${l}${k === 'orders' ? ordBadge(ordCount()) : ''}</button>`).join('')}</div>`;
+    const admTabs = a => `<div class="admtabs">${[['list', 'Mahsulotlar'], ['orders', 'Buyurtmalar'], ['chat', '🔒 Maxfiy chat'], ['users', 'Foydalanuvchilar']].map(([k, l]) => `<button type="button" class="${k === a ? 'on' : ''}" data-tab="${k}">${l}${(k === 'orders' || k === 'chat') ? ordBadge(ordCount()) : ''}</button>`).join('')}</div>`;
     async function admLoad(tab, name, mk) {
       admView = tab; $('#admBody').innerHTML = admTabs(tab) + '<p class="sub">Yuklanmoqda…</p>';
       let authDetails = '';
@@ -11518,13 +11682,57 @@ Hozirgi savat: ${cartInfo}.`;
         <div class="osay"><b>${E(o.email)}</b> xarid qildi: ${o.items.map(i => `<b>${E(itemName(i))}</b>${i.q > 1 ? ' × ' + i.q : ''}`).join(', ')}</div>
         <div class="oph">Telefon: <a href="tel:+998${ph}">+998 ${fmtPhone(ph)}</a> · ${E(o.name)}</div>
         <small><span>Topshirish punkti:</span> ${E(o.pickup || 'tanlanmagan')}</small>
-        <small><span>To'lov usuli:</span> <b>${o.paymentMethod === 'card' ? 'Bank kartasi orqali' : o.paymentMethod === 'phone' ? 'Telefon raqami orqali' : '—'}</b></small>
+        <small><span>To'lov usuli:</span> <b>${PAY_LABEL[o.paymentMethod] || '—'}</b></small>
         <div class="oh"><b>${money(o.total)} so'm</b><select data-st ${ADMIN_ORDER_NEXT[o.status] ? '' : 'disabled'}>${ADMIN_ORDER_NEXT[o.status]
               ? `<option value="" selected disabled>${ST[o.status]}</option>${ADMIN_ORDER_NEXT[o.status].map(k => `<option value="${k}">${ST[k]}</option>`).join('')}`
               : `<option selected>${ST[o.status] || E(o.status)}</option>`}</select></div></div>`;
         }).join('')}</div>` : '<p class="sub">Hozircha buyurtma yo\'q</p>');
     };
+    const admChatHTML = list => {
+      const sorted = [...list].sort((a, b) => (a.created || 0) - (b.created || 0));
+      const newCnt = sorted.filter(o => o.status === 'new').length;
+      const actCnt = sorted.filter(o => ['new', 'ok', 'ship'].includes(o.status)).length;
+      const shown = admChatFilter === 'new' ? sorted.filter(o => o.status === 'new')
+        : admChatFilter === 'active' ? sorted.filter(o => ['new', 'ok', 'ship'].includes(o.status))
+          : sorted;
+      return `<div class="adm-chat-shell">
+        <div class="adm-chat-head">
+          <div><b>🔒 Maxfiy buyurtmalar chati</b><small>Faqat admin uchun yopiq kanal · jonli yangilanadi</small></div>
+          <div class="adm-chat-filters">
+            <button type="button" class="${admChatFilter === 'all' ? 'on' : ''}" data-chat-f="all">Hammasi (${sorted.length})</button>
+            <button type="button" class="${admChatFilter === 'new' ? 'on' : ''}" data-chat-f="new">Yangi (${newCnt})</button>
+            <button type="button" class="${admChatFilter === 'active' ? 'on' : ''}" data-chat-f="active">Faol (${actCnt})</button>
+          </div>
+        </div>
+        <div class="adm-chat-msgs" id="admChatMsgs">${shown.length ? shown.map(o => {
+        const ph = digits(o.phone);
+        const nexts = ADMIN_ORDER_NEXT[o.status] || [];
+        return `<article class="adm-chat-msg${o.status === 'new' ? ' is-new' : ''}" data-oid="${E(o.id)}">
+            <div class="adm-chat-top">
+              <span><b>#${E(o.id)}</b> · ${E(o.name || 'Xaridor')} (${E(displayIdentity(o.email))})</span>
+              <span class="st">${E(ST[o.status] || o.status)} · ${new Date(o.created || Date.now()).toLocaleString(window.mbSiteLang || 'uz')}</span>
+            </div>
+            <div class="adm-chat-items">${(o.items || []).map(i => {
+          const prod = P.find(x => x.id == i.id);
+          const th = prod ? `<img src="${imgSrc(prod)}" alt="">` : '';
+          return `<div class="adm-chat-item">${th}<div><b>${E(itemName(i))}</b> · ${i.q || 1} dona · <b>${money((i.p || 0) * (i.q || 1))} so'm</b></div></div>`;
+        }).join('')}</div>
+            <div class="adm-chat-meta">
+              <div>📞 Telefon: <a href="tel:+998${ph}">+998 ${fmtPhone(ph)}</a></div>
+              <div>📍 Manzil: <b>${E(o.pickup || 'tanlanmagan')}</b></div>
+              <div>💳 To'lov: <b>${PAY_LABEL[o.paymentMethod] || '—'}</b>${o.promoCode ? ` · 🎟️ ${E(o.promoCode)}` : ''}${o.comment ? ` · 💬 ${E(o.comment)}` : ''}</div>
+            </div>
+            <div class="adm-chat-acts">
+              <b>Jami: ${money(o.total || 0)} so'm</b>
+              <div class="adm-chat-btns">${nexts.map(k => `<button type="button" class="${k === 'cancel' ? 'cancel' : ''}" data-chat-st="${k}">${ST[k]}</button>`).join('') || `<small style="color:var(--mut)">Yakunlangan</small>`}</div>
+            </div>
+          </article>`;
+      }).join('') : '<p class="sub" style="text-align:center;padding:30px 10px">Hozircha bu bo\'limda xabar yo\'q</p>'}</div>
+        <div class="adm-chat-foot"><span>🛡️ Oddiy xaridorlar bu chatni va boshqa birovning buyurtmalarini ko'ra olmaydi.</span><span>Admin: ${E(user ? user.email : '')}</span></div>
+      </div>`;
+    };
     const admOrders = () => admLoad('orders', 'orders', ordHTML);
+    const admChat = () => admLoad('chat', 'orders', admChatHTML).then(() => { const box = $('#admChatMsgs'); if (box) box.scrollTop = box.scrollHeight; });
     const admUsers = () => admLoad('users', 'users', list => {
       list.sort((a, b) => (b.at || 0) - (a.at || 0));
       return `<div class="admstats"><div><b>${list.length}</b><small>Foydalanuvchilar</small></div></div><div class="admtbl">${list.map(u => `<div class="ord"><div class="oh"><b>${esc(u.name || '—')}</b><span class="st">${ADMIN_EMAILS.includes((u.email || '').toLowerCase()) ? 'Admin' : 'Xaridor'}</span></div><small>${esc(u.email || '')}</small><div>+998 ${fmtPhone(u.phone || '')}</div></div>`).join('')}</div>`;
@@ -11537,7 +11745,7 @@ Hozirgi savat: ${cartInfo}.`;
       }
       try {
         if (FB_CFG) { await fbInit(); await fb.F.updateDoc(fb.F.doc(fb.db, 'orders', id), { status }); }
-        else { const all = store.get('mb_orders', []), o = all.find(x => x.id === id); if (o) { o.status = status; store.set('mb_orders', all); } renderOrdBadge(); if (admView === 'orders') admOrders(); }
+        else { const all = store.get('mb_orders', []), o = all.find(x => x.id === id); if (o) { o.status = status; store.set('mb_orders', all); } renderOrdBadge(); if (admView === 'orders') admOrders(); if (admView === 'chat') admChat(); }
         toast('Holat: ' + ST[status]);
       } catch (e) { toast(fbErrMsg(e)); }
     }
@@ -11552,10 +11760,9 @@ Hozirgi savat: ${cartInfo}.`;
     <div class="oh"><b>Buyurtma ${E(o.id)}</b><span class="st">${E(ST[o.status] || o.status)}</span></div>
     <small>${new Date(o.created || Date.now()).toLocaleString(window.mbSiteLang || 'uz')}</small>
     <div class="items">${(o.items || []).map(i => `${E(itemName(i))}${i.q > 1 ? ' × ' + i.q : ''}`).join(', ')}</div>
-    <div class="oh"><b>${money(o.total || 0)} so'm</b>${o.status === 'ship'
-          ? '<button class="confirm-received" type="button" data-confirm-received>Buyurtmani oldim</button>' : ''}</div>
+    <div class="oh"><b>${money(o.total || 0)} so'm</b></div>
     ${o.status === 'cancel' ? '<small>Buyurtma admin tomonidan bekor qilingan.</small>' : ''}
-    ${o.status === 'ship' ? '<small>Buyurtma yo\'lda. Yetib kelgach, qabul qilinganini tasdiqlang.</small>' : ''}
+    ${o.status === 'ship' ? '<small>Buyurtma yo\'lda.</small>' : ''}
   </article>`).join('') : '<div class="my-orders-empty">Hozircha buyurtmalaringiz yo\'q.</div>';
     }
     function openMyOrders() {
@@ -11586,30 +11793,6 @@ Hozirgi savat: ${cartInfo}.`;
         }
       })();
     }
-    async function confirmReceived(id, button) {
-      if (!user || !id) return;
-      button.disabled = true;
-      try {
-        if (hasFbSession()) {
-          await fbInit();
-          const currentUser = fb.auth.currentUser;
-          if (!currentUser || currentUser.uid !== user.uid) throw new Error('auth-required');
-          const ref = fb.F.doc(fb.db, 'orders', id), snap = await fb.F.getDoc(ref);
-          if (!snap.exists() || snap.data().uid !== currentUser.uid || snap.data().status !== 'ship') throw new Error("Buyurtma holatini tasdiqlab bo'lmadi");
-          await fb.F.updateDoc(ref, { status: 'done', receivedAt: fb.F.serverTimestamp() });
-        } else {
-          const all = store.get('mb_orders', []), order = all.find(o => o.id === id && (o.email || '').toLowerCase() === user.email.toLowerCase());
-          if (!order || order.status !== 'ship') throw new Error("Buyurtma holatini tasdiqlab bo'lmadi");
-          order.status = 'done'; order.receivedAt = Date.now(); store.set('mb_orders', all);
-          renderMyOrders(all.filter(o => (o.email || '').toLowerCase() === user.email.toLowerCase()));
-        }
-        toast('Buyurtma qabul qilingani tasdiqlandi');
-      } catch (e) { toast(fbErrMsg(e)); button.disabled = false; }
-    }
-    $('#myOrdersBody').addEventListener('click', e => {
-      const button = e.target.closest('[data-confirm-received]'); if (!button) return;
-      confirmReceived(button.closest('[data-user-oid]').dataset.userOid, button);
-    });
 
     renderAcct();
     if (authRequired) { window.mbAuthMode = 'welcome'; renderAuth('welcome'); openModal('auth'); }
@@ -11651,6 +11834,7 @@ Hozirgi savat: ${cartInfo}.`;
       $('#pinTxt').textContent = i ? pkName(i.d) + ', ' + shortReg(i.r.name) : 'Punkt tanlang';
       $('#t2s').textContent = i ? i.r.name + ': ' + daysTxt(i.days).toLowerCase() : 'Topshirish punktini tanlang';
       renderCart();
+      if (checkoutOpen) renderCheckout();
     }
     $('#pickup').addEventListener('click', e => {
       const r = e.target.closest('.pkr'), d = e.target.closest('.pkd');
@@ -11775,11 +11959,373 @@ Hozirgi savat: ${cartInfo}.`;
     const BASE_TITLE = document.title;
     const pdProd = () => P.find(p => p.id === pd.id);
 
+    let coScroll = 0;
     function openDetail(id) { location.hash = '#/p/' + id; }
     function route() {
       const m = /^#\/p\/(\d+)/.exec(location.hash);
-      if (m) showDetail(+m[1]); else if (pdOpen) hideDetail(true);
+      if (m) {
+        if (checkoutOpen) hideCheckout(false);
+        showDetail(+m[1]);
+      } else if (/^#\/(checkout|cart)/.test(location.hash)) {
+        if (pdOpen) hideDetail(false);
+        showCheckout();
+      } else {
+        if (pdOpen) hideDetail(true);
+        if (checkoutOpen) hideCheckout(true);
+      }
     }
+    function showCheckout() {
+      const first = !checkoutOpen;
+      if (first) coScroll = window.scrollY;
+      checkoutOpen = true;
+      document.body.classList.add('checkout-on');
+      $('#checkoutPage').hidden = false;
+      closeAll();
+      renderCheckout();
+      if (first) window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    function hideCheckout(restore) {
+      checkoutOpen = false;
+      document.body.classList.remove('checkout-on');
+      $('#checkoutPage').hidden = true;
+      document.title = BASE_TITLE;
+      if (restore) window.scrollTo({ top: coScroll, behavior: 'instant' });
+    }
+    function leaveCheckout() {
+      if (!checkoutOpen) return;
+      hideCheckout(false);
+      history.replaceState(null, '', location.pathname + location.search);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    function coDatesList(baseOffset) {
+      const months = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+      const shortM = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
+      const wdays = ['ya', 'du', 'se', 'ch', 'pa', 'ju', 'sh'];
+      const start = Math.max(1, Number(baseOffset) || 1);
+      const out = [];
+      for (let k = 0; k < 4; k++) {
+        const off = start + k;
+        const dt = new Date(Date.now() + off * 86400000);
+        const day = dt.getDate();
+        const m = dt.getMonth();
+        const prefix = off === 1 ? 'Ertaga, ' : off === 2 ? 'Indinga, ' : '';
+        out.push({
+          short: `${day} ${shortM[m]}`,
+          wk: wdays[dt.getDay()],
+          full: `${prefix}${day}-${months[m]}`
+        });
+      }
+      return out;
+    }
+    function renderCheckout() {
+      const root = $('#checkoutPage');
+      if (!root) return;
+      document.title = 'Savatcha va buyurtma — Mini Market';
+      const rows = Object.entries(cart).map(([id, q]) => ({ x: P.find(p => p.id == id), q })).filter(r => r.x);
+      const n = rows.reduce((a, r) => a + r.q, 0);
+      const sum = rows.reduce((a, r) => a + r.q * r.x.p, 0);
+      const origSum = rows.reduce((a, r) => a + r.q * (r.x.old || r.x.p), 0);
+      const save = Math.max(0, origSum - sum);
+
+      if (!rows.length) {
+        const recs = P.slice(0, 4);
+        root.innerHTML = `<div class="co-wrap">
+          <div class="co-top">
+            <div class="co-top-l">
+              <button type="button" class="co-back" id="coBackCatalog">${PI.l}<span>Katalogga qaytish</span></button>
+              <div class="co-title-wrap"><h1>Savatingiz</h1><small>Mini Market tez yetkazish</small></div>
+            </div>
+            <div class="co-top-r"><span class="co-trust">${PI.shield}Xavfsiz xarid</span></div>
+          </div>
+          <div class="co-card co-empty">
+            ${I.cart}
+            <h2>Savatingiz hozircha bo'sh</h2>
+            <p>Katalogdan yoqqan mahsulotlarni tanlang — bir necha soniyada buyurtma berasiz.</p>
+            <button type="button" class="co-cta" style="width:auto;padding:0 28px" id="coGoShop">Mahsulotlarni ko'rish</button>
+            <div class="co-rec-grid">${recs.map(r => `<button type="button" class="co-rec-card" data-co-open="${r.id}">
+              <img src="${imgSrc(r)}" alt="${esc(r.t)}"><b>${esc(r.t)}</b><span>${money(r.p)} so'm</span>
+            </button>`).join('')}</div>
+          </div>
+        </div>`;
+        if (window.MBHooks && window.MBHooks.onRenderCheckout) window.MBHooks.onRenderCheckout();
+        return;
+      }
+
+      const pi = pkInfo();
+      const baseShip = CO.mode === 'courier' ? (sum >= 500000 ? 0 : 30000) : (sum >= 300000 ? 0 : 25000);
+      const freeLimit = CO.mode === 'courier' ? 500000 : 300000;
+      const hook = window.MBHooks && window.MBHooks.cartSummary ? window.MBHooks.cartSummary(sum, baseShip, save) : { extraDiscount: 0, bonusUsed: 0, freeShip: false };
+      const proState = window.MBHooks && window.MBHooks.getCheckoutProState ? window.MBHooks.getCheckoutProState() : { activePromo: null, useBonus: false, points: 0 };
+      const finalShip = hook.freeShip ? 0 : baseShip;
+      const finalTotal = Math.max(0, sum + finalShip - hook.extraDiscount - hook.bonusUsed);
+      const estCashback = Math.round(finalTotal * 0.03);
+      const progPct = finalShip === 0 ? 100 : Math.min(100, Math.round((sum / freeLimit) * 100));
+      const dates = coDatesList(CO.mode === 'courier' ? 1 : (pi ? pi.days : 2));
+      const activeDate = dates[Math.min(CO.dateIdx, dates.length - 1)] || dates[0];
+      const recName = CO.recipName || (user && user.name) || '';
+      const recPhone = fmtPhone(CO.recipPhone || (user && user.phone) || '');
+      const needsRecipInputs = CO.editRecip || !user || !recName || digits(recPhone).length !== 9;
+      const instOk = sum >= 150000;
+      if (CO.pay === 'installment' && !instOk) CO.pay = 'card';
+
+      root.innerHTML = `<div class="co-wrap">
+        <div class="co-top">
+          <div class="co-top-l">
+            <button type="button" class="co-back" id="coBackCatalog">${PI.l}<span>Katalogga qaytish</span></button>
+            <div class="co-title-wrap"><h1>Buyurtmani rasmiylashtirish</h1><small>${n} ta mahsulot · Mini Market kafolati</small></div>
+          </div>
+          <div class="co-top-r">
+            <div class="co-stepper" aria-hidden="true">
+              <span class="co-step done">1. Savat</span>
+              <span class="co-step on">2. Rasmiylashtirish</span>
+              <span class="co-step">3. Tayyor</span>
+            </div>
+            <button type="button" class="co-help-lnk" data-info="returns">Qaytarish shartlari</button>
+            <span class="co-trust">${PI.shield}Himoyalangan</span>
+          </div>
+        </div>
+
+        <div class="co-grid">
+          <div class="co-main">
+            <section class="co-card">
+              <div class="co-card-h">
+                <h2>Savatdagi mahsulotlar</h2>
+                <small>${n} dona · ${money(sum)} so'm</small>
+              </div>
+              <div class="co-items">${rows.map(({ x, q }) => `
+                <article class="co-item" data-id="${x.id}">
+                  <div class="co-item-th${x.cover ? ' cover' : ''}" data-co-open="${x.id}"><img src="${imgSrc(x)}" alt="${esc(x.t)}"></div>
+                  <div class="co-item-info">
+                    <div class="co-item-cat">${esc(x.c)} · ${esc(x.b)}</div>
+                    <div class="co-item-t" data-co-open="${x.id}">${esc(x.t)}</div>
+                    <div class="co-item-price">
+                      <b>${money(x.p * q)} so'm</b>
+                      ${x.old ? `<s>${money(x.old * q)} so'm</s>` : ''}
+                      ${x.d ? `<span class="co-item-disc">-${x.d}%</span>` : ''}
+                    </div>
+                  </div>
+                  <div class="co-item-act">
+                    <div class="mini">
+                      <button type="button" data-act="dec" aria-label="Kamaytirish">${I.minus}</button>
+                      <span>${q}</span>
+                      <button type="button" data-act="inc" aria-label="Ko'paytirish">${I.plus}</button>
+                    </div>
+                    <button type="button" class="co-rm" data-act="rm">O'chirish</button>
+                  </div>
+                </article>`).join('')}
+              </div>
+            </section>
+
+            <section class="co-card">
+              <div class="co-card-h">
+                <h2>Olish usuli va oluvchi</h2>
+                <small>Qulay usulni tanlang</small>
+              </div>
+              <div class="co-seg">
+                <button type="button" class="${CO.mode === 'pickup' ? 'on' : ''}" data-co-mode="pickup">
+                  <b>Topshirish punkti</b>
+                  <small>${sum >= 300000 ? 'Bepul' : "25 000 so'm (300 mingdan bepul)"}</small>
+                </button>
+                <button type="button" class="${CO.mode === 'courier' ? 'on' : ''}" data-co-mode="courier">
+                  <b>Kuryer eshikkacha</b>
+                  <small>${sum >= 500000 ? 'Bepul' : "30 000 so'm (500 mingdan bepul)"}</small>
+                </button>
+              </div>
+
+              ${CO.mode === 'pickup' ? `
+                <div class="co-box">
+                  <div class="co-box-l">
+                    <div class="co-ic">${PI.bag}</div>
+                    <div>
+                      <b>${pi ? `${esc(pkName(pi.d))}, ${esc(pi.r.name)}` : 'Topshirish punkti tanlanmagan'}</b>
+                      <small>${pi ? 'Mini Market punkti · 09:00–21:00 · Buyurtma 7 kun saqlanadi' : 'Olib ketish uchun tuman yoki shaharni tanlang'}</small>
+                    </div>
+                  </div>
+                  <button type="button" class="co-btn-soft" id="coPickBtn">${pi ? "Boshqasini tanlash" : "Tanlash"}</button>
+                </div>
+              ` : `
+                <div class="co-courier-form">
+                  <label class="co-fld">
+                    <span>Yetkazib berish manzili *</span>
+                    <input id="coCourierAddr" value="${esc(CO.courierAddr)}" maxlength="160" placeholder="Shahar/tuman, ko'cha, uy va xonadon raqami">
+                  </label>
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;color:#2E3E35;margin-bottom:7px">Yetkazish vaqti</div>
+                    <div class="co-dates">${['09:00–13:00', '13:00–18:00', '18:00–21:00'].map(sl => `
+                      <button type="button" class="co-date-btn${CO.timeSlot === sl ? ' on' : ''}" data-co-slot="${sl}"><b>${sl}</b></button>`).join('')}
+                    </div>
+                  </div>
+                </div>
+              `}
+
+              <div class="co-box" style="margin-bottom:0">
+                <div class="co-box-l" style="width:100%">
+                  <div class="co-ic"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.6 3.7-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg></div>
+                  <div style="flex:1;min-width:0">
+                    ${needsRecipInputs ? `
+                      <b style="margin-bottom:8px">Oluvchi ma'lumotlari</b>
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                        <label class="co-fld"><span>Ism va familiya *</span><input id="coRecipName" value="${esc(recName)}" maxlength="60" placeholder="Ismingiz"></label>
+                        <label class="co-fld"><span>Telefon raqami *</span><div class="phone"><b>+998</b><input id="coRecipPhone" inputmode="numeric" maxlength="12" value="${esc(recPhone)}" placeholder="90 123 45 67"></div></label>
+                      </div>
+                      <label class="co-fld" style="margin-top:8px"><span>Kuryer yoki punkt uchun izoh (ixtiyoriy)</span><input id="coComment" value="${esc(CO.comment)}" maxlength="200" placeholder="Masalan: qo'ng'iroq qilib keling"></label>
+                    ` : `
+                      <b>${esc(recName)}</b>
+                      <small>+998 ${esc(recPhone)}${CO.comment ? ' · ' + esc(CO.comment) : ''}</small>
+                    `}
+                  </div>
+                </div>
+                ${!needsRecipInputs ? `<button type="button" class="co-btn-soft" id="coEditRecipBtn">O'zgartirish</button>` : (user && user.phone && user.name ? `<button type="button" class="co-btn-soft" id="coDoneRecipBtn">Tayyor</button>` : '')}
+              </div>
+            </section>
+
+            <section class="co-card">
+              <div class="co-card-h">
+                <h2>${esc(activeDate.full)}</h2>
+                <small>${CO.mode === 'courier' ? 'Kuryer yetkazishi' : 'Punktga yetkazish'}</small>
+              </div>
+              <div class="co-ship-thumbs">${rows.map(({ x, q }) => `
+                <div class="co-ship-thumb" title="${esc(x.t)}"><img src="${imgSrc(x)}" alt="">${q > 1 ? `<i>×${q}</i>` : ''}</div>`).join('')}
+              </div>
+              <div class="co-dates">${dates.map((d, idx) => `
+                <button type="button" class="co-date-btn${idx === CO.dateIdx ? ' on' : ''}" data-co-date="${idx}"><b>${d.short}</b><small>${d.wk}</small></button>`).join('')}
+              </div>
+            </section>
+
+            <section class="co-card">
+              <div class="co-card-h">
+                <h2>To'lov turi</h2>
+                <small>Mini Market xavfsiz to'lov</small>
+              </div>
+              <div class="co-pay-list">
+                <button type="button" class="co-pay${CO.pay === 'card' ? ' on' : ''}" data-co-pay="card">
+                  <span class="co-pay-l"><span class="co-pay-ic"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></span><span><b>Karta orqali onlayn</b><small>UZCARD, HUMO, Visa, MasterCard</small></span></span>
+                  <span class="co-radio"></span>
+                </button>
+                <button type="button" class="co-pay${CO.pay === 'phone' ? ' on' : ''}" data-co-pay="phone">
+                  <span class="co-pay-l"><span class="co-pay-ic"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span><span><b>Telefon raqami / o'tkazma orqali</b><small>Click, Payme yoki karta raqamga tezkor to'lov</small></span></span>
+                  <span class="co-radio"></span>
+                </button>
+                <button type="button" class="co-pay${CO.pay === 'cash' ? ' on' : ''}" data-co-pay="cash">
+                  <span class="co-pay-l"><span class="co-pay-ic"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/></svg></span><span><b>Olinganda to'lanadi</b><small>Naqd pul yoki terminal orqali qabul qilishda</small></span></span>
+                  <span class="co-radio"></span>
+                </button>
+                <button type="button" class="co-pay${CO.pay === 'installment' ? ' on' : ''}${instOk ? '' : ' disabled'}" data-co-pay="installment" ${instOk ? '' : 'disabled'}>
+                  <span class="co-pay-l"><span class="co-pay-ic"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Muddatli to'lov (0% ustama)</b><small>${instOk ? `12 oy × ${money(Math.ceil(finalTotal / 12 / 1000) * 1000)} so'mdan` : "150 000 so'mdan boshlangan buyurtmalarga amal qiladi"}</small></span></span>
+                  <span class="co-radio"></span>
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <aside class="co-aside">
+            <div class="co-card">
+              <div class="co-card-h" style="margin-bottom:12px"><h2>Sizning buyurtmangiz</h2></div>
+              <div class="co-prog-box">
+                <small>${finalShip === 0 ? 'Tabriklaymiz! Bepul yetkazib berish faol ✓' : `Bepul yetkazishgacha yana ${money(Math.max(0, freeLimit - sum))} so'm qoldi`}</small>
+                <div class="co-prog-bar"><i style="width:${progPct}%"></i></div>
+              </div>
+              <div class="co-sum-rows">
+                <div class="co-sum-row"><span>${n} ta mahsulot</span><span>${money(origSum)} so'm</span></div>
+                ${save ? `<div class="co-sum-row disc"><span>Chegirmalar <em class="co-disc-pill">%</em></span><span>−${money(save)} so'm</span></div>` : ''}
+                ${hook.extraDiscount ? `<div class="co-sum-row promo"><span>Promo-kod (${esc(proState.activePromo.code)})</span><span>−${money(hook.extraDiscount)} so'm</span></div>` : ''}
+                ${hook.bonusUsed ? `<div class="co-sum-row promo"><span>Bonus hisobidan</span><span>−${money(hook.bonusUsed)} so'm</span></div>` : ''}
+                <div class="co-sum-row"><span>Yetkazib berish</span><span style="${finalShip === 0 ? 'color:#0A7A55;font-weight:800' : ''}">${finalShip === 0 ? 'Bepul' : money(finalShip) + " so'm"}</span></div>
+                ${finalShip > 0 ? `<button type="button" class="co-free-tip" id="coFreeTip">Bepul qilish usuli ›</button>` : ''}
+              </div>
+              <div class="co-total"><span>Jami</span><b>${money(finalTotal)} so'm</b></div>
+              ${estCashback > 0 ? `<div class="co-cashback">🎁 +${money(estCashback)} so'm keshbek hisobingizga tushadi</div>` : ''}
+              <div class="err" id="coErr" style="margin-bottom:10px"></div>
+              <button type="button" class="co-cta" id="coSubmitBtn">${CO.pay === 'card' ? "Kartadan to'lash va tasdiqlash" : "Buyurtmani tasdiqlash"}</button>
+              <p class="co-terms">Buyurtmani joylashtirganda siz <button type="button" data-info="how-order">buyurtma shartlari</button> va <button type="button" data-info="returns">qaytarish qoidalari</button> ga rozilik bildirasiz.</p>
+            </div>
+
+            <div class="co-card">
+              <div class="co-card-h" style="margin-bottom:10px"><h2>Promokod va bonuslar</h2></div>
+              <div class="co-promo-row">
+                <input id="coPromoIn" placeholder="Promokodni kiriting" value="${proState.activePromo ? esc(proState.activePromo.code) : ''}">
+                <button type="button" id="coPromoApply">${proState.activePromo ? 'Yangilash' : "Qo'llash"}</button>
+              </div>
+              ${proState.activePromo ? `<div style="margin-top:8px;font-size:12.5px;color:#0A7A55;font-weight:800;display:flex;justify-content:space-between;align-items:center"><span>✓ ${esc(proState.activePromo.code)} (${esc(proState.activePromo.label)})</span><button type="button" id="coPromoClear" style="color:var(--red);font-weight:800">Bekor</button></div>` : `<div class="co-promo-chips">
+                <button type="button" class="co-promo-chip" data-co-promo="MINIMARKET10">MINIMARKET10 (-10%)</button>
+                <button type="button" class="co-promo-chip" data-co-promo="BEPUL">BEPUL (yetkazish)</button>
+              </div>`}
+              <label class="bonus-chk" style="margin-top:12px">
+                <span>🎁 Bonus ishlatish (Balans: ${money(proState.points)} so'm)</span>
+                <input type="checkbox" id="coBonusToggle" ${proState.useBonus ? 'checked' : ''}>
+              </label>
+            </div>
+          </aside>
+        </div>
+      </div>`;
+      if (window.MBHooks && window.MBHooks.onRenderCheckout) window.MBHooks.onRenderCheckout();
+    }
+    $('#checkoutPage').addEventListener('click', e => {
+      if (e.target.closest('#coBackCatalog') || e.target.closest('#coGoShop')) { leaveCheckout(); return; }
+      const openProd = e.target.closest('[data-co-open]');
+      if (openProd) { openDetail(+openProd.dataset.coOpen); return; }
+      if (e.target.closest('[data-act]')) { itemAct(e); return; }
+      const modeBtn = e.target.closest('[data-co-mode]');
+      if (modeBtn) { CO.mode = modeBtn.dataset.coMode; renderCheckout(); return; }
+      if (e.target.closest('#coPickBtn')) { openPickup(); return; }
+      const slotBtn = e.target.closest('[data-co-slot]');
+      if (slotBtn) { CO.timeSlot = slotBtn.dataset.coSlot; renderCheckout(); return; }
+      const dateBtn = e.target.closest('[data-co-date]');
+      if (dateBtn) { CO.dateIdx = +dateBtn.dataset.coDate; renderCheckout(); return; }
+      const payBtn = e.target.closest('[data-co-pay]');
+      if (payBtn && !payBtn.disabled) { CO.pay = payBtn.dataset.coPay; renderCheckout(); return; }
+      if (e.target.closest('#coEditRecipBtn')) { CO.editRecip = true; renderCheckout(); return; }
+      if (e.target.closest('#coDoneRecipBtn')) { CO.editRecip = false; renderCheckout(); return; }
+      if (e.target.closest('#coFreeTip')) { toast(CO.mode === 'courier' ? "500 000 so'mdan yoki BEPUL promo-kodi bilan yetkazish bepul" : "300 000 so'mdan yoki BEPUL promo-kodi bilan yetkazish bepul"); return; }
+      if (e.target.closest('#coPromoApply')) {
+        const code = $('#coPromoIn')?.value || '';
+        const res = window.MBHooks && window.MBHooks.applyPromo ? window.MBHooks.applyPromo(code) : { ok: false, error: "Promo-kod noto'g'ri" };
+        if (!res.ok) { toast(res.error); return; }
+        renderCheckout();
+        toast(`Promo-kod qo'llandi: ${res.coupon.label}`);
+        return;
+      }
+      const chip = e.target.closest('[data-co-promo]');
+      if (chip) {
+        const res = window.MBHooks && window.MBHooks.applyPromo ? window.MBHooks.applyPromo(chip.dataset.coPromo) : { ok: false };
+        if (res.ok) { renderCheckout(); toast(`Promo-kod qo'llandi: ${res.coupon.label}`); }
+        return;
+      }
+      if (e.target.closest('#coPromoClear')) {
+        if (window.MBHooks && window.MBHooks.clearPromo) window.MBHooks.clearPromo();
+        renderCheckout();
+        return;
+      }
+      if (e.target.closest('#coSubmitBtn')) {
+        const btn = $('#coSubmitBtn');
+        const pi = pkInfo();
+        const dates = coDatesList(CO.mode === 'courier' ? 1 : (pi ? pi.days : 2));
+        const activeDate = dates[Math.min(CO.dateIdx, dates.length - 1)] || dates[0];
+        btn.disabled = true;
+        placeOrder(CO.pay, {
+          mode: CO.mode,
+          courierAddr: CO.courierAddr,
+          dateLabel: activeDate ? activeDate.full : '',
+          timeSlot: CO.timeSlot,
+          recipName: CO.recipName,
+          recipPhone: CO.recipPhone,
+          comment: CO.comment
+        }).finally(() => { if (btn && btn.isConnected) btn.disabled = false; });
+      }
+    });
+    $('#checkoutPage').addEventListener('input', e => {
+      if (e.target.id === 'coCourierAddr') { CO.courierAddr = e.target.value; localStorage.setItem('mb_courier_addr', CO.courierAddr); }
+      if (e.target.id === 'coRecipName') CO.recipName = e.target.value;
+      if (e.target.id === 'coRecipPhone') { e.target.value = fmtPhone(e.target.value); CO.recipPhone = e.target.value; }
+      if (e.target.id === 'coComment') CO.comment = e.target.value;
+      const err = $('#coErr'); if (err) err.classList.remove('on');
+    });
+    $('#checkoutPage').addEventListener('change', e => {
+      if (e.target.id === 'coBonusToggle') {
+        if (window.MBHooks && window.MBHooks.setBonus) window.MBHooks.setBonus(e.target.checked);
+        renderCheckout();
+      }
+    });
     function showDetail(id) {
       const first = !pdOpen;
       if (first) pdScroll = window.scrollY;
@@ -12007,7 +12553,8 @@ Hozirgi savat: ${cartInfo}.`;
       openDetail, leaveDetail, openDrawer, closeAll, openModal, closeModal, toast, money, esc, store, ukey,
       hasFbSession, fb, FB_CFG, isAdmin, pdProd, getPd: () => pd, getPdOpen: () => pdOpen,
       digits, fmtPhone, displayIdentity,
-      renderAuth, openMyOrders, openSellerManager, openPickup, goCat, resetFilters, aiOpen
+      renderAuth, openMyOrders, openSellerManager, openPickup, goCat, resetFilters, aiOpen,
+      openAdminChat: () => { if (!isAdmin()) return; admChat(); openModal('admin'); }
     };
     route();
   </script>
